@@ -141,9 +141,3 @@ Dữ liệu mẫu để thử `POST /api/categories` và `POST /api/customers` t
 - Họ tên sinh viên · Trịnh Khánh Hòa
 - Mã sinh viên · 2124110293
 - Lớp học phần · ccq2411E
-
-## Tài liệu tham khảo
-
-- [Đề bài thực hành Buổi 1 và phân hệ mở rộng](https://docs.google.com/document/d/13xtL_BrXlX12ja-NXPcbfRLUNQ9cvpPWGsKD-ao6tI4/edit?tab=t.0)
-- [Mẫu README và hướng dẫn đẩy Solution lên GitHub](https://docs.google.com/document/d/18xAdV6vFjyqK32KYRF5zrncXPrwrLdZhBWdFWIynKxM/edit?tab=t.0#heading=h.ibdr1gbn39ve)
-- [Microsoft Learn về cấu hình chạy nhiều project trong Visual Studio](https://learn.microsoft.com/en-us/visualstudio/ide/how-to-set-multiple-startup-projects?view=visualstudio)
