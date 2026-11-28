@@ -140,7 +140,7 @@ Dữ liệu mẫu để thử `POST /api/categories` và `POST /api/customers` t
 
 - Họ tên sinh viên · Trịnh Khánh Hòa
 - Mã sinh viên · 2124110293
-- Lớp học phần · [Bổ sung lớp học phần]
+- Lớp học phần · ccq2411E
 
 ## 6. Chuẩn bị bảo vệ
 
