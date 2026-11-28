@@ -1,0 +1,328 @@
+using System.Text.Json;
+
+namespace MiniSupermarket.WinForms;
+
+internal abstract class ManagementForm : Form
+{
+    internal static readonly Color Navy = Color.FromArgb(22, 38, 64);
+    internal static readonly Color Teal = Color.FromArgb(15, 109, 102);
+    internal static readonly Color Canvas = Color.FromArgb(240, 244, 248);
+    private static readonly Color Muted = Color.FromArgb(70, 86, 106);
+    private static readonly Color Error = Color.FromArgb(166, 41, 46);
+
+    private readonly TextBox txtKeyword = new() { Dock = DockStyle.Fill, Name = "txtKeyword" };
+    private readonly Button btnLoad = CreateButton("Tải lại", "btnLoad");
+    private readonly Button btnSearch = CreateButton("Tìm kiếm", "btnSearch", Teal);
+    private readonly Button btnAdd = CreateButton("Thêm", "btnAdd", Teal);
+    private readonly Button btnUpdate = CreateButton("Cập nhật", "btnUpdate");
+    private readonly Button btnDelete = CreateButton("Xóa", "btnDelete", Error);
+    private readonly Label status = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true, Name = "lblStatus" };
+    private readonly TableLayoutPanel fields = new() { Dock = DockStyle.Fill, ColumnCount = 2, GrowStyle = TableLayoutPanelGrowStyle.AddRows };
+    private readonly DataGridView grid;
+    private bool busy;
+    private bool bindingRows;
+
+    protected ManagementForm(string title, string searchHint, DataGridView grid)
+    {
+        this.grid = grid;
+        Text = title;
+        StartPosition = FormStartPosition.CenterParent;
+        AutoScaleMode = AutoScaleMode.Dpi;
+        ClientSize = new Size(1090, 620);
+        MinimumSize = new Size(900, 565);
+        BackColor = Canvas;
+        ForeColor = Navy;
+        Font = new Font("Segoe UI", 10F);
+        Padding = new Padding(20, 18, 20, 12);
+
+        var page = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4 };
+        page.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        page.RowStyles.Add(new RowStyle(SizeType.Absolute, 70));
+        page.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
+        page.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        page.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
+        Controls.Add(page);
+
+        var heading = new Label
+        {
+            Dock = DockStyle.Fill,
+            Margin = Padding.Empty,
+            Padding = new Padding(16, 0, 0, 0),
+            BackColor = Navy,
+            ForeColor = Color.White,
+            Font = new Font("Segoe UI", 22F, FontStyle.Bold),
+            TextAlign = ContentAlignment.MiddleLeft,
+            Text = title
+        };
+        page.Controls.Add(heading, 0, 0);
+
+        var search = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, Padding = new Padding(0, 8, 0, 6), Margin = Padding.Empty };
+        search.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        search.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 106));
+        search.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 100));
+        search.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        txtKeyword.PlaceholderText = searchHint;
+        txtKeyword.AccessibleName = searchHint;
+        txtKeyword.Margin = new Padding(0, 8, 6, 0);
+        search.Controls.Add(txtKeyword, 0, 0);
+        search.Controls.Add(btnSearch, 1, 0);
+        search.Controls.Add(btnLoad, 2, 0);
+        page.Controls.Add(search, 0, 1);
+
+        var content = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Margin = Padding.Empty };
+        content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 65));
+        content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 35));
+        content.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        ConfigureGrid(grid);
+        content.Controls.Add(grid, 0, 0);
+
+        var editor = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 3,
+            BackColor = Color.White,
+            Padding = new Padding(14, 10, 14, 14),
+            Margin = new Padding(10, 0, 0, 0)
+        };
+        editor.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        editor.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
+        editor.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        editor.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
+        editor.Controls.Add(new Label { Text = "Thông tin chi tiết", Font = new Font("Segoe UI", 13F, FontStyle.Bold), Dock = DockStyle.Fill }, 0, 0);
+
+        fields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 100));
+        fields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        editor.Controls.Add(fields, 0, 1);
+
+        var actions = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, Margin = Padding.Empty };
+        actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33));
+        actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 37));
+        actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 30));
+        actions.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        actions.Controls.Add(btnAdd, 0, 0);
+        actions.Controls.Add(btnUpdate, 1, 0);
+        actions.Controls.Add(btnDelete, 2, 0);
+        editor.Controls.Add(actions, 0, 2);
+        content.Controls.Add(editor, 1, 0);
+        page.Controls.Add(content, 0, 2);
+        page.Controls.Add(status, 0, 3);
+
+        Shown += async (_, _) => await LoadAsync();
+        btnLoad.Click += async (_, _) => { txtKeyword.Clear(); await LoadAsync(); };
+        btnSearch.Click += async (_, _) => await LoadAsync(txtKeyword.Text.Trim());
+        txtKeyword.KeyDown += (_, e) =>
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                e.SuppressKeyPress = true;
+                btnSearch.PerformClick();
+            }
+        };
+        btnAdd.Click += async (_, _) => await AddAsync();
+        btnUpdate.Click += async (_, _) => await UpdateAsync();
+        btnDelete.Click += async (_, _) => await DeleteAsync();
+        grid.SelectionChanged += (_, _) =>
+        {
+            if (!bindingRows && grid.SelectedRows.Count == 1)
+            {
+                ShowSelectedItem(grid.SelectedRows[0].DataBoundItem);
+            }
+        };
+    }
+
+    protected abstract Task<int> LoadRowsAsync(string keyword);
+    protected abstract Task AddAsync();
+    protected abstract Task UpdateAsync();
+    protected abstract Task DeleteAsync();
+    protected abstract void ShowSelectedItem(object? item);
+    protected abstract void ClearInputs();
+
+    protected void AddField(string label, Control control, int height = 42)
+    {
+        int row = fields.RowCount++;
+        fields.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
+        fields.Controls.Add(new Label { Text = label, Dock = DockStyle.Fill, TextAlign = ContentAlignment.TopLeft, Padding = new Padding(0, 7, 0, 0) }, 0, row);
+        control.AccessibleName = label;
+        control.Dock = DockStyle.Fill;
+        control.Margin = new Padding(1, 3, 0, 6);
+        fields.Controls.Add(control, 1, row);
+    }
+
+    protected void AddColumn(string property, string label, float width)
+    {
+        grid.Columns.Add(new DataGridViewTextBoxColumn
+        {
+            Name = property,
+            DataPropertyName = property,
+            HeaderText = label,
+            FillWeight = width,
+            SortMode = DataGridViewColumnSortMode.NotSortable
+        });
+    }
+
+    protected void BindRows<T>(List<T> items)
+    {
+        if (IsDisposed)
+        {
+            return;
+        }
+
+        bindingRows = true;
+        try
+        {
+            grid.DataSource = items;
+            grid.ClearSelection();
+            grid.CurrentCell = null;
+        }
+        finally
+        {
+            bindingRows = false;
+        }
+    }
+
+    protected async Task SaveAsync(Func<Task> send, string successMessage)
+    {
+        if (await RunAsync(send))
+        {
+            // API đã ghi thành công. Nếu tải lại lỗi, giữ thông báo đã ghi để tránh gửi lại.
+            grid.DataSource = null;
+            txtKeyword.Clear();
+            ClearInputs();
+            await LoadAsync(successMessage: successMessage);
+        }
+    }
+
+    protected void ShowError(string message) => SetStatus(message, isError: true);
+
+    protected bool ConfirmDelete(string entity, int id)
+    {
+        return MessageBox.Show(this, $"Bạn có chắc muốn xóa {entity} có mã {id}?", "Xác nhận xóa",
+            MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+    }
+
+    internal static Button CreateButton(string text, string name, Color? background = null)
+    {
+        var button = new Button
+        {
+            Name = name,
+            Text = text,
+            Dock = DockStyle.Fill,
+            Margin = new Padding(3, 3, 3, 3),
+            FlatStyle = FlatStyle.Flat,
+            BackColor = background ?? Color.FromArgb(224, 233, 242),
+            ForeColor = background is null ? Navy : Color.White,
+            Cursor = Cursors.Hand,
+            UseVisualStyleBackColor = false
+        };
+        button.FlatAppearance.BorderSize = 0;
+        return button;
+    }
+
+    private async Task LoadAsync(string keyword = "", string? successMessage = null)
+    {
+        await RunAsync(async () =>
+        {
+            int count = await LoadRowsAsync(keyword);
+            if (IsDisposed)
+            {
+                return;
+            }
+
+            ClearInputs();
+            string summary = count == 0 ? "Không có kết quả." : $"Đang hiển thị {count} bản ghi.";
+            SetStatus(successMessage is null ? summary : $"{successMessage} {summary}");
+        }, successMessage);
+    }
+
+    private async Task<bool> RunAsync(Func<Task> operation, string? successMessage = null)
+    {
+        if (busy || IsDisposed)
+        {
+            return false;
+        }
+
+        // Khóa các điều khiển trong lúc gửi yêu cầu để tránh gửi lặp khi bấm liên tiếp.
+        SetBusy(true);
+        SetStatus("Đang kết nối với API…");
+        try
+        {
+            await operation();
+            return !IsDisposed;
+        }
+        catch (ApiException ex)
+        {
+            ShowRequestError(ex.Message);
+        }
+        catch (HttpRequestException)
+        {
+            ShowRequestError($"Không kết nối được API tại {ApiClient.BaseUrl}. Kiểm tra cổng và chứng chỉ HTTPS.");
+        }
+        catch (OperationCanceledException)
+        {
+            ShowRequestError("API phản hồi quá chậm. Kiểm tra API và tải lại danh sách.");
+        }
+        catch (JsonException)
+        {
+            ShowRequestError("API trả về dữ liệu không đúng định dạng.");
+        }
+        finally
+        {
+            if (!IsDisposed)
+            {
+                SetBusy(false);
+            }
+        }
+
+        return false;
+
+        void ShowRequestError(string message)
+        {
+            ShowError(successMessage is null ? message : $"{successMessage} Tải lại thất bại. {message}");
+        }
+    }
+
+    private void SetStatus(string message, bool isError = false)
+    {
+        if (!IsDisposed)
+        {
+            status.ForeColor = isError ? Error : Muted;
+            status.Text = message;
+        }
+    }
+
+    private void SetBusy(bool value)
+    {
+        busy = value;
+        btnLoad.Enabled = btnSearch.Enabled = btnAdd.Enabled = btnUpdate.Enabled = btnDelete.Enabled = !value;
+        txtKeyword.Enabled = fields.Enabled = grid.Enabled = !value;
+        UseWaitCursor = value;
+    }
+
+    private static void ConfigureGrid(DataGridView grid)
+    {
+        grid.Dock = DockStyle.Fill;
+        grid.Margin = Padding.Empty;
+        grid.ReadOnly = true;
+        grid.AllowUserToAddRows = false;
+        grid.AllowUserToDeleteRows = false;
+        grid.AllowUserToResizeRows = false;
+        grid.MultiSelect = false;
+        grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+        grid.RowHeadersVisible = false;
+        grid.RowTemplate.Height = 36;
+        grid.ColumnHeadersHeight = 34;
+        grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+        grid.AutoGenerateColumns = false;
+        grid.EnableHeadersVisualStyles = false;
+        grid.BackgroundColor = Color.White;
+        grid.BorderStyle = BorderStyle.None;
+        grid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+        grid.GridColor = Color.FromArgb(228, 234, 241);
+        grid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(224, 233, 242);
+        grid.ColumnHeadersDefaultCellStyle.ForeColor = Navy;
+        grid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(201, 232, 228);
+        grid.DefaultCellStyle.SelectionForeColor = Navy;
+        grid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(246, 249, 252);
+    }
+}

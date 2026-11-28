@@ -6,6 +6,6 @@ internal static class Program
     private static void Main()
     {
         ApplicationConfiguration.Initialize();
-        Application.Run(new Form { Text = "Quản lý siêu thị mini" });
+        Application.Run(new FormCategoryManagement { StartPosition = FormStartPosition.CenterScreen });
     }
 }
