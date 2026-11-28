@@ -4,8 +4,10 @@ internal sealed class FormMainMenu : Form
 {
     public FormMainMenu()
     {
+        SuspendLayout();
         Text = "Siêu thị mini";
         StartPosition = FormStartPosition.CenterScreen;
+        AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new Size(620, 265);
         MinimumSize = new Size(535, 276);
@@ -51,5 +53,6 @@ internal sealed class FormMainMenu : Form
             using var form = new FormCustomerManagement();
             form.ShowDialog(this);
         };
+        ResumeLayout(performLayout: false);
     }
 }

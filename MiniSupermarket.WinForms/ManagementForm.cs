@@ -24,11 +24,13 @@ internal abstract class ManagementForm : Form
 
     protected ManagementForm(string title, string searchHint, DataGridView grid)
     {
+        SuspendLayout();
         this.grid = grid;
         Text = title;
         StartPosition = FormStartPosition.CenterParent;
+        AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(1090, 620);
+        ClientSize = new Size(1000, 550);
         MinimumSize = new Size(900, 565);
         BackColor = Canvas;
         ForeColor = Navy;
@@ -56,17 +58,20 @@ internal abstract class ManagementForm : Form
         };
         page.Controls.Add(heading, 0, 0);
 
-        var search = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, Padding = new Padding(0, 8, 0, 6), Margin = Padding.Empty };
+        var search = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, Padding = new Padding(0, 8, 0, 6), Margin = Padding.Empty };
+        search.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 218));
         search.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         search.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 106));
         search.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 100));
         search.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        txtKeyword.PlaceholderText = searchHint;
         txtKeyword.AccessibleName = searchHint;
-        txtKeyword.Margin = new Padding(0, 8, 6, 0);
-        search.Controls.Add(txtKeyword, 0, 0);
-        search.Controls.Add(btnSearch, 1, 0);
-        search.Controls.Add(btnLoad, 2, 0);
+        txtKeyword.Dock = DockStyle.None;
+        txtKeyword.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        txtKeyword.Margin = new Padding(0, 0, 6, 0);
+        search.Controls.Add(new Label { Text = searchHint, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft }, 0, 0);
+        search.Controls.Add(txtKeyword, 1, 0);
+        search.Controls.Add(btnSearch, 2, 0);
+        search.Controls.Add(btnLoad, 3, 0);
         page.Controls.Add(search, 0, 1);
 
         var content = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Margin = Padding.Empty };
@@ -124,11 +129,21 @@ internal abstract class ManagementForm : Form
         btnDelete.Click += async (_, _) => await DeleteAsync();
         grid.SelectionChanged += (_, _) =>
         {
-            if (!bindingRows && grid.SelectedRows.Count == 1)
+            if (bindingRows)
+            {
+                return;
+            }
+
+            if (grid.SelectedRows.Count == 1)
             {
                 ShowSelectedItem(grid.SelectedRows[0].DataBoundItem);
             }
+            else
+            {
+                ClearInputs();
+            }
         };
+        ResumeLayout(performLayout: false);
     }
 
     protected abstract Task<int> LoadRowsAsync(string keyword);
@@ -197,8 +212,40 @@ internal abstract class ManagementForm : Form
 
     protected bool ConfirmDelete(string entity, int id)
     {
-        return MessageBox.Show(this, $"Bạn có chắc muốn xóa {entity} có mã {id}?", "Xác nhận xóa",
-            MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+        using var dialog = new Form();
+        dialog.SuspendLayout();
+        dialog.Text = "Xác nhận xóa";
+        dialog.StartPosition = FormStartPosition.CenterParent;
+        dialog.FormBorderStyle = FormBorderStyle.FixedDialog;
+        dialog.AutoScaleDimensions = new SizeF(96F, 96F);
+        dialog.AutoScaleMode = AutoScaleMode.Dpi;
+        dialog.ClientSize = new Size(380, 126);
+        dialog.Font = Font;
+        dialog.BackColor = Canvas;
+        dialog.MaximizeBox = dialog.MinimizeBox = dialog.ShowInTaskbar = false;
+
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(12), ColumnCount = 2, RowCount = 2 };
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
+        var prompt = new Label { Text = $"Bạn có chắc muốn xóa {entity} có mã {id}?", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft };
+        layout.Controls.Add(prompt, 0, 0);
+        layout.SetColumnSpan(prompt, 2);
+
+        var keep = CreateButton("Giữ lại", "btnKeep");
+        var remove = CreateButton("Xóa", "btnConfirmDelete", Error);
+        keep.DialogResult = DialogResult.No;
+        remove.DialogResult = DialogResult.Yes;
+        layout.Controls.Add(keep, 0, 1);
+        layout.Controls.Add(remove, 1, 1);
+        dialog.Controls.Add(layout);
+
+        // Đặt lựa chọn giữ lại làm mặc định cho cả Enter và Esc.
+        dialog.AcceptButton = dialog.CancelButton = keep;
+        dialog.ActiveControl = keep;
+        dialog.ResumeLayout(performLayout: false);
+        return dialog.ShowDialog(this) == DialogResult.Yes;
     }
 
     internal static Button CreateButton(string text, string name, Color? background = null)
