@@ -142,20 +142,6 @@ Dữ liệu mẫu để thử `POST /api/categories` và `POST /api/customers` t
 - Mã sinh viên · 2124110293
 - Lớp học phần · ccq2411E
 
-## 6. Chuẩn bị bảo vệ
-
-**Một lượt thêm mới diễn ra như thế nào?** Form đọc và kiểm tra ô nhập, `ApiClient` gửi `POST` dạng JSON, Controller kiểm tra lại và cấp mã. Khi API trả `201`, form tải danh sách mới và hiển thị thông báo. `PUT` và `DELETE` gửi mã trong URL. Hai thao tác dùng `204` để báo thành công khi không cần nội dung phản hồi.
-
-**Tìm kiếm hoạt động như thế nào?** WinForms mã hóa từ khóa bằng `Uri.EscapeDataString`. Controller dùng `Where` và `Contains` với `StringComparison.OrdinalIgnoreCase`. Nhóm hàng so khớp theo tên. Khách hàng so khớp theo tên hoặc số điện thoại. Từ khóa có dấu vẫn cần khớp dấu tiếng Việt trong dữ liệu.
-
-**Vì sao dùng DTO và `async`/`await`?** DTO mô tả dữ liệu JSON mà WinForms nhận và hiển thị. Hai project giao tiếp qua HTTP nên có thể chạy độc lập. `await` cho phép giao diện tiếp tục xử lý sự kiện trong khi đợi mạng. Các nút thao tác tạm khóa để hạn chế gửi trùng yêu cầu.
-
-**Vì sao API kiểm tra cả khi form đã kiểm tra?** Swagger và các ứng dụng khác có thể gọi API trực tiếp. Controller bảo vệ nghiệp vụ tại nơi ghi dữ liệu. Khi sửa số điện thoại, phép kiểm tra loại bản ghi của khách hàng đang sửa để họ có thể giữ số cũ.
-
-**Vì sao có `lock` và bộ đếm mã?** Nhiều yêu cầu HTTP có thể đến cùng lúc. `lock` giữ thao tác kiểm tra trùng, cấp mã và ghi dữ liệu liền nhau. Bộ đếm tăng sau mỗi lần thêm nên không cấp lại mã vừa xóa trong cùng một phiên API.
-
-**Vì sao dữ liệu thay đổi mất sau khi dừng API?** Bài thực hành lưu danh sách trong bộ nhớ tiến trình để tập trung vào REST, Swagger và WinForms. Khi API chạy lại, các Controller khởi tạo danh sách mẫu mới.
-
 ## Tài liệu tham khảo
 
 - [Đề bài thực hành Buổi 1 và phân hệ mở rộng](https://docs.google.com/document/d/13xtL_BrXlX12ja-NXPcbfRLUNQ9cvpPWGsKD-ao6tI4/edit?tab=t.0)
