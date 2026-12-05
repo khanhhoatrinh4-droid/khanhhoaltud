@@ -113,7 +113,9 @@ internal abstract class ManagementForm : Form
         btnDelete.Enabled = canDelete;
         if (!canDelete)
         {
-            btnDelete.Text = "Xóa (Admin)";
+            btnDelete.Text = "Chỉ Admin";
+            btnDelete.BackColor = Color.FromArgb(224, 229, 235);
+            btnDelete.Cursor = Cursors.Default;
             btnDelete.AccessibleDescription = "Chỉ quản trị viên được xóa khách hàng.";
         }
 
