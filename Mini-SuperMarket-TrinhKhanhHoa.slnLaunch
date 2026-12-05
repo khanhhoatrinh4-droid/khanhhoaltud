@@ -1,14 +1,31 @@
 [
   {
-    "Name": "Sieu thi mini (API va WinForms)",
+    "Name": "Sieu thi mini (HTTP localhost)",
     "Projects": [
       {
         "Path": "MiniSupermarket.API\\MiniSupermarket.API.csproj",
-        "Action": "Start"
+        "Action": "Start",
+        "DebugTarget": "http"
       },
       {
         "Path": "MiniSupermarket.WinForms\\MiniSupermarket.WinForms.csproj",
-        "Action": "Start"
+        "Action": "Start",
+        "DebugTarget": "http"
+      }
+    ]
+  },
+  {
+    "Name": "Sieu thi mini (HTTPS)",
+    "Projects": [
+      {
+        "Path": "MiniSupermarket.API\\MiniSupermarket.API.csproj",
+        "Action": "Start",
+        "DebugTarget": "https"
+      },
+      {
+        "Path": "MiniSupermarket.WinForms\\MiniSupermarket.WinForms.csproj",
+        "Action": "Start",
+        "DebugTarget": "https"
       }
     ]
   }

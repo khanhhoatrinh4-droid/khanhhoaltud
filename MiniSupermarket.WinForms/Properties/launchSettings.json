@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "https": {
+      "commandName": "Project"
+    },
+    "http": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "MINISUPERMARKET_API_URL": "http://localhost:5123/api/"
+      }
+    }
+  }
+}

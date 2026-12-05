@@ -2,139 +2,127 @@
 
 > **Môn học** · Lập trình Ứng dụng .NET Core (mã môn 229162)
 >
-> **Bài thực hành Buổi 1** · Xây dựng RESTful Web API (In-Memory) và kết nối WinForms Client
+> **Buổi 1** · RESTful Web API và WinForms quản lý nhóm hàng, khách hàng
+>
+> **Buổi 2** · Đăng nhập JWT, phân quyền và kiểm tra dữ liệu đầu vào
 
 ## 1. Mô hình kiến trúc Client–Server
 
-- **`MiniSupermarket.API`** xử lý nghiệp vụ, kiểm tra dữ liệu, quản lý danh sách trong RAM và trả kết quả HTTP/JSON.
-- **`MiniSupermarket.WinForms`** nhận dữ liệu nhập, gọi API bằng `HttpClient` và hiển thị danh sách trên `DataGridView`.
+- **`MiniSupermarket.API`** quản lý dữ liệu trong RAM, kiểm tra đầu vào, cấp token và bảo vệ API bằng vai trò.
+- **`MiniSupermarket.WinForms`** mở `FormLogin` trước. Khi đăng nhập thành công, `SessionManager` giữ token và vai trò trong RAM, còn `ApiClient` gắn Bearer token vào từng yêu cầu nghiệp vụ.
 
-Phần chính quản lý nhóm hàng theo mã, tên bắt buộc và mô tả tùy chọn. Phần thực hành mở rộng quản lý khách hàng theo mã, họ tên, số điện thoại, địa chỉ tùy chọn, điểm tích lũy và hạng thẻ. Cả hai phân hệ hỗ trợ xem danh sách, lấy chi tiết theo mã, thêm, sửa, xóa và tìm kiếm. WinForms cung cấp một màn hình cho mỗi phân hệ và điền dữ liệu chi tiết khi chọn dòng trong bảng.
+Buổi 2 tiếp tục hai phân hệ CRUD và tìm kiếm từ Buổi 1. API khởi tạo 5 nhóm hàng và 5 khách hàng mẫu. Các thay đổi tồn tại đến khi dừng API.
 
-API cấp mã khi thêm. Khách hàng có điểm mặc định là `0` và hạng mặc định là `Chuẩn`. API kiểm tra tên, số điện thoại, điểm nguyên không âm và bốn hạng thẻ hợp lệ. Khi thêm hoặc sửa, số điện thoại đã thuộc về khách hàng khác sẽ trả về `409 Conflict`.
+JWT được ký bằng HS256 và có thời hạn mặc định 120 phút. API kiểm tra chữ ký, đơn vị phát hành, đối tượng sử dụng và thời hạn. Khi token bị từ chối với `401`, WinForms quay lại màn hình đăng nhập. **Đăng xuất** cũng xóa phiên phía WinForms.
 
-Dữ liệu mẫu gồm 5 nhóm hàng và 5 khách hàng, được khởi tạo trong các Controller. Các thay đổi tồn tại đến khi dừng API. Buổi 1 dùng danh sách trong RAM nên chạy được mà không cần cài SQL Server hay tạo cơ sở dữ liệu `ltud`.
+| Chức năng | Admin | Cashier |
+| --- | --- | --- |
+| Xem, tìm, thêm, sửa và xóa nhóm hàng | Có | Có |
+| Xem, tìm, thêm và sửa khách hàng | Có | Có |
+| Xóa khách hàng | Có | Khóa nút Xóa và trả `403` khi gọi API |
+| `GET /api/categories/staff-pos` | `200` | `200` |
+| `GET /api/categories/admin-dashboard` | `200` | `403` |
 
 ## 2. Công nghệ và công cụ
 
-- C# và SDK .NET 8 trên Windows. `global.json` chọn phiên bản .NET 8 đã cài khi máy có nhiều SDK.
-- ASP.NET Core Web API dùng Controller, `List<T>`, LINQ và Swagger UI (`Swashbuckle.AspNetCore`).
-- Windows Forms dùng `HttpClient`, `System.Net.Http.Json`, `async`/`await` và `DataGridView`.
-- Visual Studio 2026 với hai khối lượng công việc **ASP.NET and web development** và **.NET desktop development**.
+- C# và SDK .NET 8 trên Windows. `global.json` chọn SDK .NET 8 khi máy có nhiều SDK.
+- ASP.NET Core Web API, LINQ, Data Annotations, `Microsoft.AspNetCore.Authentication.JwtBearer`, `System.IdentityModel.Tokens.Jwt` và Swagger UI.
+- `ExecutionTimeFilter` ghi thời gian xử lý Action. `GlobalExceptionFilter` ghi lỗi nội bộ và trả `500` kèm thông báo cho người dùng.
+- Windows Forms, `HttpClient`, `System.Net.Http.Json`, `async`/`await` và `DataGridView`.
+- Visual Studio 2026 với hai workload **ASP.NET and web development** và **.NET desktop development**.
 
 ## 3. Cấu trúc Solution
 
 ```text
-Mini-SuperMarket-TrinhKhanhHoa.sln        # Mở Solution trong Visual Studio
-Mini-SuperMarket-TrinhKhanhHoa.slnLaunch  # Khởi chạy API và WinForms cùng lúc
-global.json                              # Chọn SDK .NET 8
+Mini-SuperMarket-TrinhKhanhHoa.sln
+Mini-SuperMarket-TrinhKhanhHoa.slnLaunch
+global.json
 MiniSupermarket.API/
-├── MiniSupermarket.API.csproj
 ├── Controllers/
-│   ├── CategoriesController.cs          # CRUD và tìm theo tên nhóm hàng
-│   └── CustomersController.cs           # CRUD, tìm theo tên/số điện thoại và kiểm tra trùng
+│   ├── AuthController.cs            # Cấp JWT khi đăng nhập
+│   ├── CategoriesController.cs      # CRUD nhóm hàng và kiểm tra vai trò
+│   └── CustomersController.cs       # CRUD khách hàng, chỉ Admin được xóa
 ├── Models/
-│   ├── Category.cs                      # Dữ liệu nhóm hàng
-│   └── Customer.cs                      # Dữ liệu khách hàng
-├── Properties/launchSettings.json        # Cổng và hồ sơ chạy API
-└── Program.cs                           # Cấu hình Controller và Swagger
+│   ├── Category.cs
+│   ├── Customer.cs                 # Ràng buộc Data Annotations
+│   └── LoginRequestDto.cs
+├── Filters/                        # Đo thời gian và xử lý ngoại lệ
+├── Security/                       # Ký, kiểm tra JWT và cấu hình Swagger
+├── Properties/launchSettings.json
+├── appsettings.json                # Issuer, Audience và thời hạn token
+└── Program.cs
 MiniSupermarket.WinForms/
-├── MiniSupermarket.WinForms.csproj
 ├── Models/
-│   ├── CategoryDto.cs
-│   └── CustomerDto.cs
-├── ApiClient.cs                         # Địa chỉ API và các yêu cầu HTTP/JSON
-├── FormMainMenu.cs                       # Chọn phân hệ
-├── ManagementForm.cs                    # Bố cục, bảng, trạng thái chung
-├── FormCategoryManagement.cs             # Giao diện nhóm hàng
-├── FormCustomerManagement.cs             # Giao diện khách hàng
-└── Program.cs                           # Mở menu khi khởi động WinForms
+├── ApiClient.cs                    # Đăng nhập và gửi Bearer token
+├── SessionManager.cs               # Giữ token và vai trò trong RAM
+├── FormLogin.cs
+├── FormMainMenu.cs
+├── ManagementForm.cs
+├── FormCategoryManagement.cs
+├── FormCustomerManagement.cs
+├── Properties/launchSettings.json
+└── Program.cs
 README.md
 ```
 
 ## 4. Hướng dẫn chạy và kiểm thử
 
-### Các bước dựng lại từ đầu
-
-1. Tạo **Blank Solution** tên `Mini-SuperMarket-TrinhKhanhHoa`.
-2. Thêm project **ASP.NET Core Web API** tên `MiniSupermarket.API`, chọn **.NET 8.0**, **Use controllers** và **Enable OpenAPI support**. Khai báo `Category`, `Customer` cùng hai Controller rồi cài `Swashbuckle.AspNetCore` nếu mẫu project chưa có.
-3. Chạy API trước. Dùng Swagger thử danh sách, tìm kiếm, thêm, cập nhật và xóa ở cả hai nhóm endpoint.
-4. Thêm project **Windows Forms App** tên `MiniSupermarket.WinForms` dùng **.NET 8.0**. Cài `System.Net.Http.Json`, đặt địa chỉ API trong `ApiClient.cs`, rồi nối sự kiện của hai form với các yêu cầu HTTP.
-5. Chạy đồng thời hai project, thực hiện các ca nghiệm thu bên dưới và lưu `README.md` cùng cấp với tệp `.sln`.
-
 ### Chạy bằng Visual Studio 2026
 
-1. Kiểm tra `dotnet --list-sdks` có phiên bản `8.0.*`. Mở `Mini-SuperMarket-TrinhKhanhHoa.sln` và chờ Visual Studio khôi phục các gói NuGet.
-2. Nếu Windows chưa tin cậy chứng chỉ HTTPS phát triển, mở PowerShell, chạy `dotnet dev-certs https --trust` và xác nhận chứng chỉ `localhost`.
-3. Chọn cấu hình **Sieu thi mini (API va WinForms)** trên thanh công cụ, rồi nhấn **F5**. Nếu cấu hình chưa hiện, vào **Solution Properties → Startup Project → Multiple startup projects**, đặt cả hai project là **Start** và chọn hồ sơ `https` cho API.
-4. Kiểm thử API trong [Swagger UI](https://localhost:7123/swagger). Trong cửa sổ WinForms, chọn **Quản lý nhóm hàng** hoặc **Quản lý khách hàng**. Dùng **Tải lại** nếu mở form khi API đang khởi động.
+1. Kiểm tra `dotnet --list-sdks` có SDK `8.0.*`. Mở `Mini-SuperMarket-TrinhKhanhHoa.sln` và chờ khôi phục NuGet.
+2. Chọn hồ sơ **Sieu thi mini (HTTP localhost)** ở danh sách cấu hình khởi chạy rồi nhấn **F5**. Visual Studio mở Swagger tại `http://localhost:5123/swagger` và mở cửa sổ đăng nhập WinForms.
+3. Đăng nhập bằng tài khoản mẫu, chọn **Quản lý nhóm hàng** hoặc **Quản lý khách hàng**. Dùng **Đăng xuất** trên menu để đổi tài khoản.
+
+Chọn **Sieu thi mini (HTTPS)** nếu đã tin cậy chứng chỉ phát triển bằng `dotnet dev-certs https --trust`. Swagger của hồ sơ đó ở `https://localhost:7123/swagger`.
+
+| Tài khoản mẫu | Mật khẩu | Vai trò |
+| --- | --- | --- |
+| `admin` | `123456` | Admin |
+| `cashier` | `123456` | Cashier |
+
+Hai tài khoản mẫu dùng trong môi trường `Development`. Khi chưa đặt `JwtSettings__Secret`, API tạo khóa ký riêng cho mỗi lần chạy Development. Đăng nhập lại sau khi khởi động lại API.
 
 ### Chạy bằng PowerShell
 
-Chạy lần lượt ở thư mục gốc. Mở hai cửa sổ PowerShell để API tiếp tục chạy trong lúc mở WinForms.
+Mở hai cửa sổ PowerShell tại thư mục Solution. Chạy API ở cửa sổ thứ nhất.
 
 ```powershell
-dotnet build .\Mini-SuperMarket-TrinhKhanhHoa.sln
-dotnet run --project .\MiniSupermarket.API --launch-profile https
+dotnet run --project .\MiniSupermarket.API --launch-profile http
 ```
+
+Chạy WinForms ở cửa sổ còn lại.
 
 ```powershell
-dotnet run --project .\MiniSupermarket.WinForms
+dotnet run --project .\MiniSupermarket.WinForms --launch-profile http
 ```
 
-Hồ sơ `https` dùng địa chỉ `https://localhost:7123/api/`. Để chạy HTTP trên máy phát triển, khởi động lại API với `--launch-profile http` và mở WinForms bằng các lệnh dưới đây. Swagger ở `http://localhost:5123/swagger`.
+Nếu đổi cổng, cập nhật `launchSettings.json` của cả hai project để địa chỉ API trong WinForms trùng cổng và kết thúc bằng `/api/`. Nếu cổng đang bận hoặc tệp thực thi đang được sử dụng, dừng phiên chạy cũ trước khi build lại.
 
-```powershell
-$env:MINISUPERMARKET_API_URL = 'http://localhost:5123/api/'
-dotnet run --project .\MiniSupermarket.WinForms
-```
+### Kiểm thử trên Swagger
 
-| Lỗi thường gặp | Cách xử lý |
-| --- | --- |
-| Không tìm thấy SDK hoặc project WinForms | Cài SDK .NET 8 và các workload ở mục 2 qua Visual Studio Installer. |
-| Không kết nối được API | Mở Swagger để kiểm tra API đang chạy. So khớp cổng của API và WinForms. |
-| Lỗi chứng chỉ localhost | Chạy `dotnet dev-certs https --trust`, sau đó khởi động lại hai project. Có thể dùng hồ sơ `http` khi demo nội bộ. |
-| Cổng `7123` hoặc `5123` đang bận | Dừng bản chạy cũ của project. Nếu đổi cổng trong `launchSettings.json`, đặt lại `MINISUPERMARKET_API_URL` với cổng tương ứng và giữ đường dẫn `/api/`. |
-| Build báo tệp thực thi đang được sử dụng | Dừng phiên chạy hoặc gỡ lỗi hiện tại trước khi build lại. |
-
-### Các thao tác trên Swagger
-
-Thay `{resource}` bằng `categories` hoặc `customers`. Lấy mã từ kết quả `POST` để thử `GET`, `PUT` và `DELETE` theo mã.
-
-| Phương thức | Đường dẫn | Kết quả |
-| --- | --- | --- |
-| `GET` | `/api/{resource}` | `200` và danh sách |
-| `GET` | `/api/{resource}/{id}` | `200` và bản ghi hoặc `404` nếu mã không tồn tại |
-| `GET` | `/api/{resource}/search?keyword=…` | `200` và kết quả, `400` nếu thiếu từ khóa |
-| `POST` | `/api/{resource}` | `201` và mã mới, `400` nếu dữ liệu sai, `409` nếu trùng số điện thoại |
-| `PUT` | `/api/{resource}/{id}` | `204` nếu cập nhật được, `400`, `404` hoặc `409` tương ứng với lỗi |
-| `DELETE` | `/api/{resource}/{id}` | `204` nếu xóa được hoặc `404` nếu mã không tồn tại |
-
-Dữ liệu mẫu để thử `POST /api/categories` và `POST /api/customers` theo thứ tự.
+1. Gọi `GET /api/categories` và `GET /api/customers` khi chưa **Authorize**. Cả hai trả `401`.
+2. Gọi `POST /api/auth/login` với JSON bên dưới. Sao chép giá trị `token`, bấm **Authorize** và dán token. Swagger tự thêm tiền tố `Bearer`.
+3. Với Cashier, gọi `GET /api/categories/staff-pos` để nhận `200` và `GET /api/categories/admin-dashboard` để nhận `403`.
+4. Đặt `phoneNumber` thành `12345` hoặc `rewardPoints` thành `-10` khi gửi `POST /api/customers`. API trả `400` và trường `errors`. Dữ liệu hợp lệ tạo bản ghi mới với `201`.
+5. Dùng mã khách hàng vừa tạo để thử `DELETE /api/customers/{id}`. Cashier nhận `403`. Sau khi đổi token sang Admin, thao tác trả `204`.
 
 ```json
-{ "categoryName": "Trái cây", "description": "Cam, táo, chuối" }
+{ "username": "cashier", "password": "123456" }
 ```
 
 ```json
 { "customerName": "Nguyễn Minh An", "phoneNumber": "0900000042", "address": "TP. HCM", "rewardPoints": 10, "membershipRank": "Chuẩn" }
 ```
 
-### Ca kiểm thử nghiệm thu
+### Kiểm thử trên WinForms
 
 | Ca kiểm thử | Kết quả mong đợi |
 | --- | --- |
-| Mở từng form sau khi khởi động API | Mỗi bảng hiển thị 5 bản ghi mẫu. |
-| Tìm `BÁNH KẸO &` trong nhóm hàng | Tìm được nhóm `Bánh kẹo & Đồ ăn vặt`. |
-| Tìm `TRẦN THỊ` rồi tìm `098334` trong khách hàng | Kết quả tương ứng là `Trần Thị B` và `Lê Văn C`. |
-| Tìm từ khóa bất kỳ không khớp rồi bấm **Tải lại** | Bảng báo không có kết quả, sau đó hiện lại toàn bộ danh sách. |
-| Thêm một bản ghi ở mỗi form, chọn dòng vừa thêm rồi sửa | Bảng cập nhật sau mỗi thao tác, mã bản ghi giữ nguyên khi sửa. Có thể kiểm tra lại bằng `GET` trên Swagger. |
-| Chọn bản ghi thử, bấm **Xóa**, chọn **Giữ lại**, rồi mở hộp thoại và xác nhận **Xóa** | Lần đầu giữ bản ghi, lần sau xóa bản ghi khỏi API và bảng. |
-| Để trống tên nhóm, họ tên hoặc số điện thoại | Giao diện báo trường bắt buộc. Gửi thẳng dữ liệu tương ứng lên API nhận `400`. |
-| Nhập `-1` hoặc `abc` vào ô điểm tích lũy | Giao diện yêu cầu điểm là số nguyên không âm. |
-| Thêm hoặc đổi số điện thoại thành `0901122334` đang thuộc khách khác | API trả `409`. WinForms hiển thị thông báo số điện thoại đã tồn tại. |
-| Tắt API và bấm **Tải lại** | WinForms báo lỗi kết nối và cho phép tải lại sau khi API chạy. |
-| Dừng rồi chạy lại API | Các bản ghi phát sinh biến mất và dữ liệu mẫu được tạo lại. |
+| Đăng nhập thiếu thông tin hoặc sai mật khẩu | Form hiển thị lỗi và cho nhập lại. |
+| Đăng nhập bằng `cashier` rồi mở Quản lý khách hàng | Tải được danh sách, tìm kiếm, thêm và sửa được. Nút Xóa vẫn khóa sau khi tải lại. |
+| Nhập số điện thoại sai, điểm ngoài khoảng hoặc số điện thoại đã tồn tại | Form hiển thị lỗi tương ứng. API trả `409` khi số điện thoại đã thuộc khách khác. |
+| Đăng xuất, đăng nhập lại bằng `admin` và xóa bản ghi thử | Nút Xóa khả dụng và bảng cập nhật sau khi xác nhận. |
+| Khởi động lại API trong khi WinForms còn giữ phiên mặc định, rồi bấm **Tải lại** | API trả `401` cho token cũ và WinForms quay lại đăng nhập. |
 
 ## 5. Tác giả
 
