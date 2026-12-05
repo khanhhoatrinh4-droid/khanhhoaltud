@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MiniSupermarket.API.Models;
 
@@ -5,6 +6,7 @@ namespace MiniSupermarket.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Roles = "Admin,Cashier")]
 public class CustomersController : ControllerBase
 {
     private static readonly List<Customer> Customers =
@@ -124,6 +126,7 @@ public class CustomersController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Admin")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public IActionResult Delete(int id)
@@ -143,24 +146,12 @@ public class CustomersController : ControllerBase
 
     private static string? NormalizeAndValidate(Customer customer)
     {
-        if (string.IsNullOrWhiteSpace(customer.CustomerName) || string.IsNullOrWhiteSpace(customer.PhoneNumber))
-        {
-            return "Tên khách hàng và số điện thoại không được để trống.";
-        }
-
-        if (customer.RewardPoints < 0)
-        {
-            return "Điểm tích lũy phải là số nguyên không âm.";
-        }
-
         customer.MembershipRank = customer.MembershipRank.Trim();
         if (customer.MembershipRank is not ("Chuẩn" or "Bạc" or "Vàng" or "Bạch Kim"))
         {
             return "Hạng thành viên phải là Chuẩn, Bạc, Vàng hoặc Bạch Kim.";
         }
 
-        customer.CustomerName = customer.CustomerName.Trim();
-        customer.PhoneNumber = customer.PhoneNumber.Trim();
         customer.Address = string.IsNullOrWhiteSpace(customer.Address) ? null : customer.Address.Trim();
         return null;
     }

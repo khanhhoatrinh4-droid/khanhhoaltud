@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MiniSupermarket.API.Models;
 
@@ -5,6 +6,7 @@ namespace MiniSupermarket.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class CategoriesController : ControllerBase
 {
     // Danh sách dùng chung giữa các yêu cầu, tồn tại trong RAM của API.
@@ -127,6 +129,20 @@ public class CategoriesController : ControllerBase
             Categories.RemoveAt(index);
             return NoContent();
         }
+    }
+
+    [HttpGet("admin-dashboard")]
+    [Authorize(Roles = "Admin")]
+    public IActionResult GetAdminDashboard()
+    {
+        return Ok(new { message = "Chào mừng Admin đến khu vực quản trị siêu thị mini." });
+    }
+
+    [HttpGet("staff-pos")]
+    [Authorize(Roles = "Admin,Cashier")]
+    public IActionResult GetStaffPos()
+    {
+        return Ok(new { message = "Màn hình POS thu ngân sẵn sàng phục vụ bán hàng." });
     }
 
     private static void Normalize(Category category)
