@@ -17,9 +17,9 @@ JWT được ký bằng HS256 và có thời hạn mặc định 120 phút. API 
 
 | Chức năng | Admin | Cashier |
 | --- | --- | --- |
-| Xem, tìm, thêm, sửa và xóa nhóm hàng | Có | Có |
+| Xem, tìm, thêm và sửa nhóm hàng | Có | Có |
 | Xem, tìm, thêm và sửa khách hàng | Có | Có |
-| Xóa khách hàng | Có | Khóa nút Xóa và trả `403` khi gọi API |
+| Xóa nhóm hàng và khách hàng | Có | Khóa nút Xóa và trả `403` khi gọi API |
 | `GET /api/categories/staff-pos` | `200` | `200` |
 | `GET /api/categories/admin-dashboard` | `200` | `403` |
 
@@ -104,7 +104,7 @@ Nếu đổi cổng, cập nhật `launchSettings.json` của cả hai project �
 2. Gọi `POST /api/auth/login` với JSON bên dưới. Sao chép giá trị `token`, bấm **Authorize** và dán token. Swagger tự thêm tiền tố `Bearer`.
 3. Với Cashier, gọi `GET /api/categories/staff-pos` để nhận `200` và `GET /api/categories/admin-dashboard` để nhận `403`.
 4. Đặt `phoneNumber` thành `12345` hoặc `rewardPoints` thành `-10` khi gửi `POST /api/customers`. API trả `400` và trường `errors`. Dữ liệu hợp lệ tạo bản ghi mới với `201`.
-5. Dùng mã khách hàng vừa tạo để thử `DELETE /api/customers/{id}`. Cashier nhận `403`. Sau khi đổi token sang Admin, thao tác trả `204`.
+5. Tạo một nhóm hàng thử qua `POST /api/categories` với dữ liệu `{"categoryName":"Nhóm hàng kiểm thử"}`. Dùng mã nhóm hàng và mã khách hàng vừa tạo để gọi `DELETE /api/categories/{id}` và `DELETE /api/customers/{id}`. Cashier nhận `403` ở cả hai API. Đổi token sang Admin để thử lại và nhận `204`.
 
 ```json
 { "username": "cashier", "password": "123456" }
@@ -119,7 +119,7 @@ Nếu đổi cổng, cập nhật `launchSettings.json` của cả hai project �
 | Ca kiểm thử | Kết quả mong đợi |
 | --- | --- |
 | Đăng nhập thiếu thông tin hoặc sai mật khẩu | Form hiển thị lỗi và cho nhập lại. |
-| Đăng nhập bằng `cashier` rồi mở Quản lý khách hàng | Tải được danh sách, tìm kiếm, thêm và sửa được. Nút Xóa vẫn khóa sau khi tải lại. |
+| Đăng nhập bằng `cashier` rồi mở từng phân hệ | Tải được danh sách, tìm kiếm, thêm và sửa được. Nút Xóa của cả hai phân hệ vẫn khóa sau khi tải lại. |
 | Nhập số điện thoại sai, điểm ngoài khoảng hoặc số điện thoại đã tồn tại | Form hiển thị lỗi tương ứng. API trả `409` khi số điện thoại đã thuộc khách khác. |
 | Đăng xuất, đăng nhập lại bằng `admin` và xóa bản ghi thử | Nút Xóa khả dụng và bảng cập nhật sau khi xác nhận. |
 | Khởi động lại API trong khi WinForms còn giữ phiên mặc định, rồi bấm **Tải lại** | API trả `401` cho token cũ và WinForms quay lại đăng nhập. |

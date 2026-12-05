@@ -20,15 +20,14 @@ internal abstract class ManagementForm : Form
     private readonly Label status = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true, Name = "lblStatus" };
     private readonly TableLayoutPanel fields = new() { Dock = DockStyle.Fill, ColumnCount = 2, GrowStyle = TableLayoutPanelGrowStyle.AddRows };
     private readonly DataGridView grid;
-    private readonly bool canDelete;
+    private readonly bool canDelete = SessionManager.CurrentRole == "Admin";
     private bool busy;
     private bool bindingRows;
 
-    protected ManagementForm(string title, string searchHint, DataGridView grid, bool canDelete = true)
+    protected ManagementForm(string title, string searchHint, DataGridView grid)
     {
         SuspendLayout();
         this.grid = grid;
-        this.canDelete = canDelete;
         Text = title;
         StartPosition = FormStartPosition.CenterParent;
         AutoScaleDimensions = new SizeF(96F, 96F);
@@ -116,7 +115,7 @@ internal abstract class ManagementForm : Form
             btnDelete.Text = "Chỉ Admin";
             btnDelete.BackColor = Color.FromArgb(224, 229, 235);
             btnDelete.Cursor = Cursors.Default;
-            btnDelete.AccessibleDescription = "Chỉ quản trị viên được xóa khách hàng.";
+            btnDelete.AccessibleDescription = "Chỉ quản trị viên được xóa bản ghi.";
         }
 
         actions.Controls.Add(btnDelete, 2, 0);

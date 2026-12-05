@@ -13,7 +13,7 @@ internal sealed class FormCustomerManagement : ManagementForm
     private readonly ComboBox cboMembershipRank = new() { Name = "cboMembershipRank", DropDownStyle = ComboBoxStyle.DropDownList };
 
     public FormCustomerManagement()
-        : base("Quản lý khách hàng", "Tìm theo tên hoặc số điện thoại", new DataGridView { Name = "dgvCustomers", AccessibleName = "Danh sách khách hàng" }, SessionManager.CurrentRole == "Admin")
+        : base("Quản lý khách hàng", "Tìm theo tên hoặc số điện thoại", new DataGridView { Name = "dgvCustomers", AccessibleName = "Danh sách khách hàng" })
     {
         Text = $"Quản lý khách hàng - {SessionManager.CurrentRole}";
         AddColumn(nameof(CustomerDto.CustomerId), "Mã", 7);
