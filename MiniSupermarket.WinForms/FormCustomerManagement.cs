@@ -13,8 +13,9 @@ internal sealed class FormCustomerManagement : ManagementForm
     private readonly ComboBox cboMembershipRank = new() { Name = "cboMembershipRank", DropDownStyle = ComboBoxStyle.DropDownList };
 
     public FormCustomerManagement()
-        : base("Quản lý khách hàng", "Tìm theo tên hoặc số điện thoại", new DataGridView { Name = "dgvCustomers", AccessibleName = "Danh sách khách hàng" })
+        : base("Quản lý khách hàng", "Tìm theo tên hoặc số điện thoại", new DataGridView { Name = "dgvCustomers", AccessibleName = "Danh sách khách hàng" }, SessionManager.CurrentRole == "Admin")
     {
+        Text = $"Quản lý khách hàng - {SessionManager.CurrentRole}";
         AddColumn(nameof(CustomerDto.CustomerId), "Mã", 7);
         AddColumn(nameof(CustomerDto.CustomerName), "Họ và tên", 24);
         AddColumn(nameof(CustomerDto.PhoneNumber), "Điện thoại", 17);
@@ -100,25 +101,43 @@ internal sealed class FormCustomerManagement : ManagementForm
 
     private CustomerDto? ReadInput()
     {
-        if (string.IsNullOrWhiteSpace(txtCustomerName.Text) || string.IsNullOrWhiteSpace(txtPhoneNumber.Text))
+        string name = txtCustomerName.Text.Trim();
+        string phone = txtPhoneNumber.Text.Trim();
+        string address = txtAddress.Text.Trim();
+
+        if (name.Length is < 2 or > 100)
         {
-            ShowError("Nhập họ tên và số điện thoại khách hàng.");
+            ShowError("Họ và tên phải từ 2 đến 100 ký tự.");
+            txtCustomerName.Focus();
             return null;
         }
 
-        // Báo lỗi nhập sai thay vì chuyển giá trị sai thành 0.
-        if (!int.TryParse(txtRewardPoints.Text, out int points) || points < 0)
+        if (phone.Length != 10 || phone[0] != '0' || phone.Any(character => character is < '0' or > '9'))
         {
-            ShowError("Điểm tích lũy phải là số nguyên không âm.");
+            ShowError("Số điện thoại phải có 10 chữ số và bắt đầu bằng 0.");
+            txtPhoneNumber.Focus();
+            return null;
+        }
+
+        if (address.Length > 250)
+        {
+            ShowError("Địa chỉ không được vượt quá 250 ký tự.");
+            txtAddress.Focus();
+            return null;
+        }
+
+        if (!int.TryParse(txtRewardPoints.Text, out int points) || points is < 0 or > 1_000_000)
+        {
+            ShowError("Điểm tích lũy phải là số nguyên từ 0 đến 1.000.000.");
             txtRewardPoints.Focus();
             return null;
         }
 
         return new CustomerDto
         {
-            CustomerName = txtCustomerName.Text.Trim(),
-            PhoneNumber = txtPhoneNumber.Text.Trim(),
-            Address = txtAddress.Text.Trim(),
+            CustomerName = name,
+            PhoneNumber = phone,
+            Address = address,
             RewardPoints = points,
             MembershipRank = cboMembershipRank.Text
         };

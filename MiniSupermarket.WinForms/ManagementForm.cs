@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.Json;
 
 namespace MiniSupermarket.WinForms;
@@ -19,13 +20,15 @@ internal abstract class ManagementForm : Form
     private readonly Label status = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true, Name = "lblStatus" };
     private readonly TableLayoutPanel fields = new() { Dock = DockStyle.Fill, ColumnCount = 2, GrowStyle = TableLayoutPanelGrowStyle.AddRows };
     private readonly DataGridView grid;
+    private readonly bool canDelete;
     private bool busy;
     private bool bindingRows;
 
-    protected ManagementForm(string title, string searchHint, DataGridView grid)
+    protected ManagementForm(string title, string searchHint, DataGridView grid, bool canDelete = true)
     {
         SuspendLayout();
         this.grid = grid;
+        this.canDelete = canDelete;
         Text = title;
         StartPosition = FormStartPosition.CenterParent;
         AutoScaleDimensions = new SizeF(96F, 96F);
@@ -107,6 +110,13 @@ internal abstract class ManagementForm : Form
         actions.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         actions.Controls.Add(btnAdd, 0, 0);
         actions.Controls.Add(btnUpdate, 1, 0);
+        btnDelete.Enabled = canDelete;
+        if (!canDelete)
+        {
+            btnDelete.Text = "Xóa (Admin)";
+            btnDelete.AccessibleDescription = "Chỉ quản trị viên được xóa khách hàng.";
+        }
+
         actions.Controls.Add(btnDelete, 2, 0);
         editor.Controls.Add(actions, 0, 2);
         content.Controls.Add(editor, 1, 0);
@@ -297,6 +307,14 @@ internal abstract class ManagementForm : Form
             await operation();
             return !IsDisposed;
         }
+        catch (ApiException ex) when (ex.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            if (!IsDisposed)
+            {
+                // Kết thúc màn hình hiện tại để menu có thể mở lại form đăng nhập.
+                DialogResult = DialogResult.Abort;
+            }
+        }
         catch (ApiException ex)
         {
             ShowRequestError(ex.Message);
@@ -341,7 +359,8 @@ internal abstract class ManagementForm : Form
     private void SetBusy(bool value)
     {
         busy = value;
-        btnLoad.Enabled = btnSearch.Enabled = btnAdd.Enabled = btnUpdate.Enabled = btnDelete.Enabled = !value;
+        btnLoad.Enabled = btnSearch.Enabled = btnAdd.Enabled = btnUpdate.Enabled = !value;
+        btnDelete.Enabled = canDelete && !value;
         txtKeyword.Enabled = fields.Enabled = grid.Enabled = !value;
         UseWaitCursor = value;
     }

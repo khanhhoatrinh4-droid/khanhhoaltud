@@ -1,3 +1,5 @@
+using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 
@@ -10,31 +12,64 @@ internal static class ApiClient
     public static string BaseUrl => Environment.GetEnvironmentVariable("MINISUPERMARKET_API_URL")
         ?? "https://localhost:7123/api/";
 
+    public static async Task<LoginSession> LoginAsync(string username, string password)
+    {
+        using var response = await Client.Value.PostAsJsonAsync("auth/login", new { username, password });
+        await EnsureSuccessAsync(response, requiresToken: false);
+        var session = await response.Content.ReadFromJsonAsync<LoginSession>();
+        if (session is not { Success: true, Role: "Admin" or "Cashier" } || string.IsNullOrWhiteSpace(session.Token))
+        {
+            throw new ApiException("API trả về thông tin phiên đăng nhập không hợp lệ.");
+        }
+
+        return session;
+    }
+
     public static async Task<List<T>> GetListAsync<T>(string resource, string keyword)
     {
         // Mã hóa từ khóa để chữ có dấu, khoảng trắng và dấu & đi đúng trong query string.
         string path = keyword.Length == 0 ? resource : $"{resource}/search?keyword={Uri.EscapeDataString(keyword)}";
-        using var response = await Client.Value.GetAsync(path);
-        await EnsureSuccessAsync(response);
+        using var response = await SendAuthorizedAsync(HttpMethod.Get, path);
         return await response.Content.ReadFromJsonAsync<List<T>>() ?? [];
     }
 
     public static async Task CreateAsync<T>(string resource, T item)
     {
-        using var response = await Client.Value.PostAsJsonAsync(resource, item);
-        await EnsureSuccessAsync(response);
+        using var response = await SendAuthorizedAsync(HttpMethod.Post, resource, JsonContent.Create(item));
     }
 
     public static async Task UpdateAsync<T>(string resource, int id, T item)
     {
-        using var response = await Client.Value.PutAsJsonAsync($"{resource}/{id}", item);
-        await EnsureSuccessAsync(response);
+        using var response = await SendAuthorizedAsync(HttpMethod.Put, $"{resource}/{id}", JsonContent.Create(item));
     }
 
     public static async Task DeleteAsync(string resource, int id)
     {
-        using var response = await Client.Value.DeleteAsync($"{resource}/{id}");
-        await EnsureSuccessAsync(response);
+        using var response = await SendAuthorizedAsync(HttpMethod.Delete, $"{resource}/{id}");
+    }
+
+    private static async Task<HttpResponseMessage> SendAuthorizedAsync(HttpMethod method, string path, HttpContent? content = null)
+    {
+        using var request = new HttpRequestMessage(method, path) { Content = content };
+        var token = SessionManager.JwtToken;
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            throw new ApiException("Vui lòng đăng nhập để tiếp tục.", HttpStatusCode.Unauthorized);
+        }
+
+        // Gắn token riêng cho từng yêu cầu để phiên mới không dùng nhầm token cũ.
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        var response = await Client.Value.SendAsync(request);
+        try
+        {
+            await EnsureSuccessAsync(response, requiresToken: true);
+            return response;
+        }
+        catch
+        {
+            response.Dispose();
+            throw;
+        }
     }
 
     private static HttpClient CreateClient()
@@ -46,14 +81,33 @@ internal static class ApiClient
             throw new ApiException("Địa chỉ API không hợp lệ. Kiểm tra biến MINISUPERMARKET_API_URL.");
         }
 
-        return new HttpClient { BaseAddress = address, Timeout = TimeSpan.FromSeconds(8) };
+        if (address.Scheme == Uri.UriSchemeHttp && !address.IsLoopback)
+        {
+            throw new ApiException("API ngoài localhost cần dùng HTTPS.");
+        }
+
+        return new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
+        {
+            BaseAddress = address,
+            Timeout = TimeSpan.FromSeconds(8)
+        };
     }
 
-    private static async Task EnsureSuccessAsync(HttpResponseMessage response)
+    private static async Task EnsureSuccessAsync(HttpResponseMessage response, bool requiresToken)
     {
         if (response.IsSuccessStatusCode)
         {
             return;
+        }
+
+        if (requiresToken && response.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            throw new ApiException("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.", response.StatusCode);
+        }
+
+        if (response.StatusCode == HttpStatusCode.Forbidden)
+        {
+            throw new ApiException("Tài khoản hiện tại không có quyền thực hiện thao tác này.", response.StatusCode);
         }
 
         ApiError? error = null;
@@ -70,10 +124,19 @@ internal static class ApiClient
             // Máy chủ có thể trả trang lỗi HTML thay cho JSON.
         }
 
-        throw new ApiException(error?.Message ?? $"Yêu cầu không thành công (HTTP {(int)response.StatusCode}).");
+        var message = error?.Message
+            ?? error?.Errors?.Values.SelectMany(messages => messages).FirstOrDefault()
+            ?? (response.StatusCode == HttpStatusCode.InternalServerError
+                ? error?.Title : null)
+            ?? $"Yêu cầu không thành công (HTTP {(int)response.StatusCode}).";
+
+        throw new ApiException(message, response.StatusCode);
     }
 
-    private sealed record ApiError(string? Message);
+    private sealed record ApiError(string? Message, string? Title, Dictionary<string, string[]>? Errors);
 }
 
-internal sealed class ApiException(string message) : Exception(message);
+internal sealed class ApiException(string message, HttpStatusCode? statusCode = null) : Exception(message)
+{
+    public HttpStatusCode? StatusCode { get; } = statusCode;
+}
