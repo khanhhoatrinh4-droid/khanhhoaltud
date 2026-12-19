@@ -25,7 +25,7 @@ internal abstract class WorkspaceForm : Form
         }
         catch (ApiException ex) when (ex.StatusCode == HttpStatusCode.Unauthorized)
         {
-            if (TopLevelControl is Form shell) shell.DialogResult = DialogResult.Abort;
+            if (TopLevelControl is FormMainShell shell) shell.DialogResult = DialogResult.Abort;
         }
         catch (Exception ex) when (ex is ApiException or HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
         {

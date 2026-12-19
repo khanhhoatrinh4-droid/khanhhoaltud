@@ -116,15 +116,15 @@ internal sealed class FormLogin : Form
 
         if (session is not null && !IsDisposed)
         {
-            OpenMainMenu(session);
+            OpenMainShell(session);
         }
     }
 
-    private void OpenMainMenu(LoginSession session)
+    private void OpenMainShell(LoginSession session)
     {
         SessionManager.Start(session);
         Hide();
-        using var menu = new FormMainMenu();
+        using var menu = new FormMainShell();
         DialogResult result;
         try
         {

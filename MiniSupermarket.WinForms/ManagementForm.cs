@@ -307,7 +307,7 @@ internal abstract class ManagementForm : Form
             if (!IsDisposed)
             {
                 // Kết thúc màn hình hiện tại để menu có thể mở lại form đăng nhập.
-                DialogResult = DialogResult.Abort;
+                if (TopLevelControl is FormMainShell shell) shell.DialogResult = DialogResult.Abort;
             }
         }
         catch (ApiException ex)
