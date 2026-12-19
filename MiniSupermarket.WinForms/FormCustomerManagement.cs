@@ -15,7 +15,6 @@ internal sealed class FormCustomerManagement : ManagementForm
     public FormCustomerManagement()
         : base("Quản lý khách hàng", "Tìm theo tên hoặc số điện thoại", new DataGridView { Name = "dgvCustomers", AccessibleName = "Danh sách khách hàng" })
     {
-        Text = $"Quản lý khách hàng - {SessionManager.CurrentRole}";
         AddColumn(nameof(CustomerDto.CustomerId), "Mã", 7);
         AddColumn(nameof(CustomerDto.CustomerName), "Họ và tên", 24);
         AddColumn(nameof(CustomerDto.PhoneNumber), "Điện thoại", 17);
@@ -119,9 +118,9 @@ internal sealed class FormCustomerManagement : ManagementForm
             return null;
         }
 
-        if (address.Length > 250)
+        if (address.Length > 200)
         {
-            ShowError("Địa chỉ không được vượt quá 250 ký tự.");
+            ShowError("Địa chỉ không được vượt quá 200 ký tự.");
             txtAddress.Focus();
             return null;
         }
