@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using MiniSupermarket.API.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
@@ -7,6 +9,12 @@ using System.Security.Cryptography;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("Thiếu chuỗi kết nối MySQL.");
+var serverVersion = new Lazy<ServerVersion>(() => ServerVersion.AutoDetect(connectionString));
+builder.Services.AddDbContext<SupermarketDbContext>(options =>
+    options.UseMySql(connectionString, serverVersion.Value));
 
 var jwt = builder.Configuration.GetSection("JwtSettings");
 var secret = jwt["Secret"];

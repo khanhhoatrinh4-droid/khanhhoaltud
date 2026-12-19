@@ -20,17 +20,19 @@ public class Customer
     // Chuẩn hóa khoảng trắng trước khi kiểm tra và vẫn giữ số 0 ở đầu.
     [Required(ErrorMessage = "Số điện thoại không được để trống.")]
     [RegularExpression(@"^0[0-9]{9}$", ErrorMessage = "Số điện thoại phải có 10 chữ số và bắt đầu bằng 0.")]
+    [System.ComponentModel.DataAnnotations.Schema.Column(TypeName = "varchar(15)")]
     public string PhoneNumber
     {
         get => phoneNumber;
         set => phoneNumber = value?.Trim() ?? string.Empty;
     }
 
-    [StringLength(250, ErrorMessage = "Địa chỉ không được vượt quá 250 ký tự.")]
+    [StringLength(200, ErrorMessage = "Địa chỉ không được vượt quá 200 ký tự.")]
     public string? Address { get; set; }
 
     [Range(0, 1_000_000, ErrorMessage = "Điểm tích lũy phải từ 0 đến 1.000.000.")]
     public int RewardPoints { get; set; }
 
+    [Required, StringLength(50)]
     public string MembershipRank { get; set; } = "Chuẩn";
 }
