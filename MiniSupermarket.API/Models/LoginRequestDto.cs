@@ -13,4 +13,4 @@ public sealed class LoginRequestDto
     public string Password { get; set; } = string.Empty;
 }
 
-public sealed record LoginResponseDto(bool Success, string Token, string Role);
+public sealed record LoginResponseDto(bool Success, string Token, string Role, string FullName, string Username);

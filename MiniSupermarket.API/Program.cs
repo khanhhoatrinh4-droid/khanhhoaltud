@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Identity;
+using MiniSupermarket.API.Models;
 using Microsoft.EntityFrameworkCore;
 using MiniSupermarket.API.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -16,6 +18,7 @@ var serverVersion = new Lazy<ServerVersion>(() => ServerVersion.AutoDetect(conne
 builder.Services.AddDbContext<SupermarketDbContext>(options =>
     options.UseMySql(connectionString, serverVersion.Value));
 
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 var jwt = builder.Configuration.GetSection("JwtSettings");
 var secret = jwt["Secret"];
 byte[] keyBytes;
@@ -48,6 +51,17 @@ builder.Services.AddSingleton(tokenService);
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
 {
+    options.Events = new JwtBearerEvents
+    {
+        OnTokenValidated = async context =>
+        {
+            var db = context.HttpContext.RequestServices.GetRequiredService<SupermarketDbContext>();
+            var username = context.Principal?.Identity?.Name;
+            var role = context.Principal?.FindFirst("role")?.Value;
+            if (!await db.Users.AnyAsync(x => x.Username == username && x.Role == role && x.IsActive))
+                context.Fail("Tài khoản không còn hiệu lực.");
+        }
+    };
     options.MapInboundClaims = false;
     options.IncludeErrorDetails = false;
     options.TokenValidationParameters = tokenService.ValidationParameters;

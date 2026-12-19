@@ -17,12 +17,23 @@ internal static class ApiClient
         using var response = await Client.Value.PostAsJsonAsync("auth/login", new { username, password });
         await EnsureSuccessAsync(response, requiresToken: false);
         var session = await response.Content.ReadFromJsonAsync<LoginSession>();
-        if (session is not { Success: true, Role: "Admin" or "Cashier" } || string.IsNullOrWhiteSpace(session.Token))
+        if (session is not { Success: true, Role: "Admin" or "Cashier" or "Warehouse" } || string.IsNullOrWhiteSpace(session.Token))
         {
             throw new ApiException("API trả về thông tin phiên đăng nhập không hợp lệ.");
         }
 
         return session;
+    }
+
+    public static async Task<T> GetAsync<T>(string path)
+    {
+        using var response = await SendAuthorizedAsync(HttpMethod.Get, path);
+        return await response.Content.ReadFromJsonAsync<T>() ?? throw new ApiException("API trả về dữ liệu rỗng.");
+    }
+
+    public static async Task PutAsync(string path, object body)
+    {
+        using var response = await SendAuthorizedAsync(HttpMethod.Put, path, JsonContent.Create(body));
     }
 
     public static async Task<List<T>> GetListAsync<T>(string resource, string keyword)
