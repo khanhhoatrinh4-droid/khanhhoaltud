@@ -39,28 +39,16 @@ internal abstract class ManagementForm : Form
         Font = new Font("Segoe UI", 10F);
         Padding = new Padding(20, 18, 20, 12);
 
-        var page = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4 };
+        var page = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3 };
         page.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        page.RowStyles.Add(new RowStyle(SizeType.Absolute, 70));
         page.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
         page.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         page.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
         Controls.Add(page);
 
-        var heading = new Label
-        {
-            Dock = DockStyle.Fill,
-            Margin = Padding.Empty,
-            Padding = new Padding(16, 0, 0, 0),
-            BackColor = Navy,
-            ForeColor = Color.White,
-            Font = new Font("Segoe UI", 22F, FontStyle.Bold),
-            TextAlign = ContentAlignment.MiddleLeft,
-            Text = title
-        };
-        page.Controls.Add(heading, 0, 0);
+        fields.AutoScroll = true;
 
-        var search = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, Padding = new Padding(0, 8, 0, 6), Margin = Padding.Empty };
+        var search = SearchPanel = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, Padding = new Padding(0, 8, 0, 6), Margin = Padding.Empty };
         search.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 218));
         search.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         search.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 106));
@@ -74,7 +62,7 @@ internal abstract class ManagementForm : Form
         search.Controls.Add(txtKeyword, 1, 0);
         search.Controls.Add(btnSearch, 2, 0);
         search.Controls.Add(btnLoad, 3, 0);
-        page.Controls.Add(search, 0, 1);
+        page.Controls.Add(search, 0, 0);
 
         var content = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Margin = Padding.Empty };
         content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 65));
@@ -121,11 +109,11 @@ internal abstract class ManagementForm : Form
         actions.Controls.Add(btnDelete, 2, 0);
         editor.Controls.Add(actions, 0, 2);
         content.Controls.Add(editor, 1, 0);
-        page.Controls.Add(content, 0, 2);
-        page.Controls.Add(status, 0, 3);
+        page.Controls.Add(content, 0, 1);
+        page.Controls.Add(status, 0, 2);
 
         Shown += async (_, _) => await LoadAsync();
-        btnLoad.Click += async (_, _) => { txtKeyword.Clear(); await LoadAsync(); };
+        btnLoad.Click += async (_, _) => { ResetFilter(); txtKeyword.Clear(); await LoadAsync(); };
         btnSearch.Click += async (_, _) => await LoadAsync(txtKeyword.Text.Trim());
         txtKeyword.KeyDown += (_, e) =>
         {
@@ -157,11 +145,17 @@ internal abstract class ManagementForm : Form
         ResumeLayout(performLayout: false);
     }
 
+    protected TableLayoutPanel SearchPanel { get; }
+    protected Button AddButton => btnAdd;
+    protected Button UpdateButton => btnUpdate;
+    protected Button DeleteButton => btnDelete;
+
     protected abstract Task<int> LoadRowsAsync(string keyword);
     protected abstract Task AddAsync();
     protected abstract Task UpdateAsync();
     protected abstract Task DeleteAsync();
     protected abstract void ShowSelectedItem(object? item);
+    protected virtual void ResetFilter() { }
     protected abstract void ClearInputs();
 
     protected void AddField(string label, Control control, int height = 42)
@@ -366,7 +360,7 @@ internal abstract class ManagementForm : Form
         UseWaitCursor = value;
     }
 
-    private static void ConfigureGrid(DataGridView grid)
+    internal static void ConfigureGrid(DataGridView grid)
     {
         grid.Dock = DockStyle.Fill;
         grid.Margin = Padding.Empty;
@@ -377,8 +371,8 @@ internal abstract class ManagementForm : Form
         grid.MultiSelect = false;
         grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
         grid.RowHeadersVisible = false;
-        grid.RowTemplate.Height = 36;
-        grid.ColumnHeadersHeight = 34;
+        grid.RowTemplate.Height = grid.LogicalToDeviceUnits(36);
+        grid.ColumnHeadersHeight = grid.LogicalToDeviceUnits(34);
         grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         grid.AutoGenerateColumns = false;
         grid.EnableHeadersVisualStyles = false;
