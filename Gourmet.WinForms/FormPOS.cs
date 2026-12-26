@@ -46,7 +46,25 @@ internal sealed class FormPOS : WorkspaceForm
         txtBarcode.Font = new Font("Segoe UI", 14);
         left.Controls.Add(dgvCart);
         left.Controls.Add(remove);
-        left.Controls.Add(txtBarcode);
+        var lookup = ManagementForm.CreateButton("Tra mã SP (F2)", "btnLookupProduct", ManagementForm.Teal);
+        var scanBar = new TableLayoutPanel { Dock = DockStyle.Top, Height = 44, ColumnCount = 2, RowCount = 1 };
+        scanBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        scanBar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 145));
+        scanBar.Controls.Add(txtBarcode, 0, 0);
+        scanBar.Controls.Add(lookup, 1, 0);
+        left.Controls.Add(scanBar);
+        lookup.Click += async (_, _) => await RunAsync(async () =>
+        {
+            var products = await ApiClient.GetAsync<List<ProductDto>>("products");
+            if (IsDisposed) return;
+            using var dialog = new FormProductLookup(products);
+            if (dialog.ShowDialog(this) == DialogResult.OK && dialog.SelectedProduct is { } item)
+            {
+                txtBarcode.Text = item.Barcode;
+                await ScanAsync();
+            }
+            if (!IsDisposed) txtBarcode.Focus();
+        });
         left.Controls.Add(new Label { Dock = DockStyle.Top, Height = 30, Text = "MÃ VẠCH   ·   Nhấn Enter để thêm vào giỏ" });
         var payment = new TableLayoutPanel
         {
@@ -102,6 +120,7 @@ internal sealed class FormPOS : WorkspaceForm
         KeyPreview = true;
         KeyDown += (_, e) =>
         {
+            if (e.KeyCode == Keys.F2) { e.SuppressKeyPress = true; lookup.PerformClick(); }
             if (e.KeyCode == Keys.F9) { e.SuppressKeyPress = true; checkout.PerformClick(); }
         };
         RefreshCart();

@@ -50,6 +50,7 @@ internal sealed class FormMainShell : Form
         AddMenu("btnCustomer", "👥   Quản lý khách hàng", () => new FormCustomerManagement(), "Cashier");
         var products = AddMenu("btnProduct", "📦   Quản lý sản phẩm", () => new FormProductManagement(), "Warehouse");
         var categories = AddMenu("btnCategory", "📁   Quản lý danh mục", () => new FormCategoryManagement(), "Warehouse");
+        AddMenu("btnInvoices", "🧾   Xem hóa đơn", () => new FormInvoices(), "Cashier");
         var pos = AddMenu("btnPOS", "🛒   Bán hàng (POS)", () => new FormPOS(), "Cashier");
         sidebar.Controls.Add(new Label
         {

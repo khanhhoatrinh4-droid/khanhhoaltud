@@ -24,8 +24,8 @@ internal sealed class FormProductManagement : ManagementForm
         SearchPanel.Controls.Add(cboFilterCategory, 0, 0);
         var search = (TextBox)SearchPanel.GetControlFromPosition(1, 0)!;
         search.Name = "txtSearchBarcode";
-        search.PlaceholderText = search.AccessibleName = "Mã vạch hoặc tên sản phẩm";
-        AddColumn("ProductId", "Mã", 8);
+        search.PlaceholderText = search.AccessibleName = "Mã SP, mã vạch hoặc tên hàng";
+        AddColumn("ProductId", "Mã SP", 10);
         AddColumn("Barcode", "Mã vạch", 21);
         AddColumn("ProductName", "Sản phẩm", 28);
         AddColumn("Price", "Đơn giá", 15);
