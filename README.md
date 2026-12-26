@@ -1,100 +1,85 @@
-# 🛒 HỆ THỐNG QUẢN LÝ SIÊU THỊ MINI
+# Gourmet · Cửa hàng Thực phẩm Nhập khẩu
 
-> **Môn học** · Lập trình Ứng dụng .NET Core (229162)
->
-> **Buổi 1 và 2** · Web API, WinForms, JWT, phân quyền và kiểm tra đầu vào
->
-> **Buổi 3** · MySQL, EF Core Code-First, migrations và quản lý khách hàng
->
-> **Buổi 4** · FormMainShell, sáu form con và phân quyền Admin, Cashier, Warehouse
+**Phát triển Ứng dụng Thu ngân và Quản lý Hàng hóa cho Mô hình Bán lẻ**
 
-## 1. Chạy bài trên Windows
+Trịnh Khánh Hòa · MSSV 2124110293 · CCQ2411E · [STT 29 trong bảng phân đề](https://docs.google.com/spreadsheets/d/1HCN51-9OrV4MHhpuGZLtveuIqJHIPecAB8v0eE_GFiw/edit?gid=838882447#gid=838882447&range=A30:F30)
 
-1. Mở **XAMPP Control Panel**, bấm **Start** ở dòng **MySQL** nếu chưa chạy. Cổng mặc định là 3306. Không cần Apache trừ khi dùng phpMyAdmin.
-2. Mở `Mini-SuperMarket-TrinhKhanhHoa.sln` trong Visual Studio 2026 có SDK .NET 8, ASP.NET và .NET desktop development. Chờ NuGet khôi phục các gói.
-3. Trên máy đã có `MiniSupermarketDb` và đủ ba migration, chuyển thẳng sang bước 4. Khi chạy trên máy mới, vào **Tools → NuGet Package Manager → Package Manager Console** và chạy lệnh dưới đây.
-4. Chọn **Sieu thi mini (HTTP localhost)** rồi nhấn **F5**. Chờ [Swagger](http://localhost:5123/swagger) mở, sau đó đăng nhập WinForms.
+[Thực hành Buổi 5](https://docs.google.com/document/d/1jWc6C4iiIe8E0eUlpd777ZnLTKRZRAVVU9vXfIS8seI/edit) · ADO.NET, Stored Procedure và giao dịch POS
+
+## Chạy trên Windows
+
+1. Cài .NET 8 SDK, Visual Studio có ASP.NET và .NET desktop development, SQL Server Express LocalDB với instance `MSSQLLocalDB`.
+2. Mở `Mini-SuperMarket-TrinhKhanhHoa.sln`, chọn **Gourmet (HTTP localhost)** rồi nhấn F5. Lần đầu chờ API tạo bảng và thủ tục trong `MiniSupermarket_Buoi5` trước khi đăng nhập. Swagger ở [localhost:5123/swagger](http://localhost:5123/swagger).
+3. Để chạy bằng terminal, mở hai cửa sổ tại thư mục dự án. Chạy từng lệnh trong một cửa sổ theo thứ tự dưới đây.
 
 ```powershell
-Update-Database -Project MiniSupermarket.API -StartupProject MiniSupermarket.API
+dotnet run --project MiniSupermarket.API --launch-profile http
+dotnet run --project MiniSupermarket.WinForms --launch-profile http
 ```
 
-Có thể chạy bằng hai cửa sổ PowerShell tại thư mục Solution sau khi tạo cơ sở dữ liệu.
+API dùng EF Core cho quản lý dữ liệu và ADO.NET cho POS, cùng kết nối SQL Server. Ở chế độ Development API tự áp dụng migration. Muốn dùng SQL Server khác, đặt biến môi trường `ConnectionStrings__DefaultConnection` tới một CSDL thực hành mới. Bản Buổi 5 không cần XAMPP và không chuyển dữ liệu cá nhân từ MySQL. [Migration MySQL cũ](docs/MySqlMigrations) chỉ để đối chiếu các buổi trước.
+
+| Đăng nhập mẫu | Quyền |
+| --- | --- |
+| admin01 · Trịnh Khánh Hòa | Quản trị, bán hàng, báo cáo và hủy đơn |
+| cashier01 đến cashier06 | POS và khách hàng |
+| ware01 đến ware05 | Sản phẩm, nhóm hàng và tra cứu tồn |
+
+Mật khẩu thực hành là `123456`. Chỉ dùng trên máy cục bộ. Trong Swagger, gọi `POST /api/auth/login` với `{"username":"admin01","password":"123456"}`, dán trường `token` vào **Authorize**.
+
+## Thử bán hàng Gourmet
+
+Có 10 nhóm với 20 sản phẩm ghi xuất xứ và quy cách, 15 khách hàng, 15 tài khoản, 15 hóa đơn và 23 dòng hàng. Giá, mã vạch và địa chỉ đều là dữ liệu mô phỏng. Tên phường dùng theo [danh sách TP.HCM từ 01/07/2025](https://tphcm.chinhphu.vn/dia-chi-tru-so-168-phuong-xa-moi-o-tphcm-tu-ngay-1-7-101250626094828113.htm). Địa chỉ mẫu ghi phường và thành phố vì quận cũ không đủ để xác định số nhà thuộc phường mới nào.
+
+Đăng nhập **cashier01**, quét `893456789001` hai lần (mì ramen Nhật Bản), nhập điện thoại `0901122334`, nhập tiền khách đưa `100000` rồi bấm F9. Tổng 70.000 đồng, trả 30.000 đồng và cộng 7 điểm. Ghi lại ID trên thông báo để thử hủy đơn bằng tài khoản Admin.
+
+Trong Swagger, dùng token của **cashier01** để gọi `POST /api/checkout` với giỏ gồm mì ramen và sốt cà chua Ý.
+
+```json
+{
+  "customerId": 1,
+  "cashierUsername": "cashier01",
+  "cashReceived": 310000,
+  "items": [
+    { "productId": 1, "quantity": 2, "unitPrice": 35000 },
+    { "productId": 5, "quantity": 3, "unitPrice": 79000 }
+  ]
+}
+```
+
+Tổng 307.000 đồng, 5 sản phẩm, cộng 30 điểm. Có thể bỏ `customerId` khi bán cho khách lẻ và bỏ `cashierUsername` vì API lấy thu ngân từ JWT. API lấy giá từ SQL Server và từ chối giá gửi lên đã cũ. Admin gọi `DELETE /api/checkout/cancel/{orderId}` bằng ID vừa nhận để trả hàng về kho, thu hồi đúng điểm đã cộng và xóa chi tiết trước khi xóa đơn.
+
+Để thử rollback, đổi dòng thứ hai thành `{"productId":2,"quantity":999}`. API trả 400, sản phẩm 1 giữ nguyên tồn, không thêm đơn, chi tiết hay điểm.
+
+## Bài tập và báo cáo
+
+Chạy `dotnet run --project Lab05_Tiet1_AdoNet` sau khi tạo CSDL. Chọn 1 để đếm hàng bằng ExecuteScalar, 2 để đặt lại tồn thực bằng ExecuteNonQuery, 3 để đọc từng dòng bằng SqlDataReader, 4 để trừ thử 5 đơn vị rồi gây lỗi và rollback. Bài 2 ghi dữ liệu thật trong CSDL thực hành.
+
+| GET trong Swagger | Kết quả |
+| --- | --- |
+| `/api/ado-products/barcode/893456789001` | Đọc một sản phẩm bằng SqlDataReader |
+| `/api/ado-products/disconnected-cache` | SqlDataAdapter.Fill mở và đóng kết nối, sau đó duyệt DataTable trong bộ nhớ |
+| `/api/ado-products/filter-stock?minStock=50` | Hàng có tồn nhỏ hơn hoặc bằng 50 |
+| `/api/ado-products/count-by-category` | Đếm theo nhóm bằng DataTable |
+| `/api/reports/revenue-by-cashier` | sp_GetRevenueByCashier, 5 thu ngân phát sinh 15 đơn mẫu |
+| `/api/reports/revenue-by-date-range?fromDate=2026-10-01&toDate=2026-10-01` | sp_GetRevenueByDateRange, tính cả ngày cuối |
+| `/api/reports/top5-selling-products` | sp_GetTop5SellingProducts, xếp theo tổng số lượng bán |
+| `/api/reports/quick?date=2026-10-01` | 3 hóa đơn, 1.177.000 đồng, bánh quy lúa mì Anh bán chạy nhất |
+
+[Xem ba thủ tục SQL](MiniSupermarket.API/Migrations/20261227000000_BaoCao.cs) · [Mã giao dịch](MiniSupermarket.API/Controllers/CheckoutController.cs)
+
+## ACID và kiểm thử
+
+- **Nguyên tử** — BeginTransaction mở một giao dịch chung cho các lệnh. Commit chỉ chạy sau khi hoàn tất mọi bước. Rollback hoàn tác cả những dòng đã trừ kho trước lỗi.
+- **Nhất quán** — Khóa ngoại bảo vệ liên kết. API kiểm tra số lượng, giá và điểm. OUTPUT INSERTED.OrderId trả ID của đúng dòng vừa thêm trong cùng lệnh.
+- **Cô lập** — UPDATE kiểm tra đủ tồn và trừ kho trong một lệnh. Các quầy xử lý theo thứ tự mã sản phẩm. Khi hủy, khóa cập nhật trên hóa đơn ngăn hai lần hoàn kho.
+- **Bền vững** — SQL Server ghi nhật ký giao dịch để khôi phục dữ liệu đã commit khi khởi động lại.
+
+Từ thư mục gốc, chạy trong PowerShell 7.2 trở lên với cổng 51875 trống.
 
 ```powershell
-# Cửa sổ 1
-dotnet run --project .\MiniSupermarket.API --launch-profile http
-
-# Cửa sổ 2
-dotnet run --project .\MiniSupermarket.WinForms --launch-profile http
+dotnet build
+./docs/Test-Buoi5.ps1
 ```
 
-**Cấu hình CSDL.** Bài dùng Pomelo.EntityFrameworkCore.MySql với EF Core 8. XAMPP trên máy thực hành cung cấp MariaDB 10.4.32 ở mục MySQL. API tự nhận diện phiên bản MySQL hoặc MariaDB. Cấu hình trong [appsettings.json](MiniSupermarket.API/appsettings.json) dùng `127.0.0.1:3306`, tài khoản `root` không mật khẩu theo thiết lập XAMPP cục bộ. Nếu máy khác có mật khẩu, đặt biến môi trường `ConnectionStrings__DefaultConnection` với chuỗi kết nối riêng trước khi mở Visual Studio. Chỉ dùng cấu hình và tài khoản mẫu trong môi trường thực hành.
-
-## 2. Buổi 3 · EF Core Code-First
-
-WinForms gửi yêu cầu HTTP kèm JWT đến ASP.NET Core. Các controller nhận [SupermarketDbContext](MiniSupermarket.API/Data/SupermarketDbContext.cs) qua constructor, dùng LINQ bất đồng bộ và lưu thay đổi bằng EF Core. WinForms không giữ thông tin kết nối MySQL.
-
-| Migration | Nội dung |
-| --- | --- |
-| InitialCreateDatabase | Tạo Categories và Products, quan hệ một nhóm có nhiều sản phẩm, nạp 5 nhóm hàng |
-| AddCustomersTable | Tạo Customers, đặt chỉ mục duy nhất cho số điện thoại và nạp 3 khách hàng theo đề |
-| AddUsersAndSales | Bổ sung Users, Orders, OrderDetails và dữ liệu mẫu theo phụ lục và đề buổi 4 |
-
-Sau khi chạy đủ migration, CSDL có 15 nhóm hàng, 20 sản phẩm, 15 khách hàng, 15 tài khoản, 15 hóa đơn và 23 dòng chi tiết. Dữ liệu mẫu đã bổ sung các dòng chi tiết còn thiếu trong phụ lục để khớp tổng hóa đơn.
-
-**Kiểm thử Swagger**
-
-1. Gọi `POST /api/auth/login` với `{"username":"admin01","password":"123456"}`. Sao chép `token` vào **Authorize**. Swagger tự thêm Bearer.
-2. Thử GET, POST, PUT và DELETE với `/api/categories`, `/api/customers` và `/api/products`. Dùng `/{id}` khi xem chi tiết, sửa, xóa. Tìm khách qua `GET /api/customers/search?keyword=0901122334`.
-3. Nhập điện thoại sai định dạng để kiểm tra lỗi 400. Số điện thoại trùng hoặc xóa nhóm có sản phẩm trả 409. Dùng bản ghi mới chưa liên kết để thử xóa thành công.
-4. Thêm khách trên WinForms, khởi động lại API, đăng nhập lại và tìm theo số điện thoại. Đối chiếu trong MySQL bằng truy vấn bên dưới.
-
-```sql
-USE MiniSupermarketDb;
-SELECT * FROM __EFMigrationsHistory;
-SELECT * FROM Categories ORDER BY CategoryId;
-SELECT * FROM Customers ORDER BY CustomerId DESC;
-```
-
-## 3. Buổi 4 · Điều hướng và phân quyền
-
-[FormMainShell](MiniSupermarket.WinForms/FormMainShell.cs) có thanh bên rộng 230, thanh tiêu đề cao 60 và vùng làm việc ở giữa. Mỗi lần chuyển chức năng, form cũ được giải phóng. Form mới đặt `TopLevel = false`, `FormBorderStyle = None` và `Dock = Fill`. Nút đang chọn đổi màu xanh. Đăng xuất xóa SessionManager và quay về FormLogin.
-
-**Mật khẩu mẫu ban đầu là `123456`**. API lưu mật khẩu đã băm, kiểm tra tài khoản đang hoạt động và cấp JWT có thời hạn 120 phút.
-
-| Vai trò | Tài khoản | Mở mặc định | Chức năng |
-| --- | --- | --- | --- |
-| Admin | admin01, admin02, admin_backup, supervisor | Nhóm hàng | Tất cả 6 form |
-| Cashier | cashier01 đến cashier06 | POS | Bán hàng, khách hàng |
-| Warehouse | ware01 đến ware05 | Sản phẩm | Sản phẩm, nhóm hàng |
-
-Chỉ Admin được xóa dữ liệu. Thanh bên ẩn các mục ngoài quyền, sự kiện bấm nút kiểm tra lại vai trò và API kiểm tra JWT. Cashier được tra mã vạch khi bán hàng. Cashier và Warehouse gọi `GET /api/reports/quick?date=2026-10-01` đều nhận 403.
-
-| Form con | Thao tác thực hành |
-| --- | --- |
-| FormCategoryManagement | Thêm, sửa, xóa và tìm theo tên nhóm hàng |
-| FormCustomerManagement | Tìm tên hoặc số điện thoại, cập nhật địa chỉ, điểm và hạng thành viên |
-| FormProductManagement | Lọc theo nhóm, tìm tên hoặc mã vạch, quản lý giá và tồn kho |
-| FormUserManagement | Thêm nhân viên, chọn vai trò khi tạo, đặt lại mật khẩu, khóa hoặc mở khóa |
-| FormPOS | Quét mã, quản lý giỏ hàng, tính tiền thừa và thanh toán bằng F9 |
-| FormQuickReport | Chọn ngày và xem số hóa đơn, doanh thu, mặt hàng bán chạy nhất |
-
-### Thử bán hàng
-
-Đăng nhập `cashier01`, nhập `893456789001` rồi nhấn Enter hai lần. Với dữ liệu gốc, tổng tiền là 25.000 đồng. Nhập `0901122334` để tìm thành viên, nhập tiền khách đưa `30000` và nhấn F9. Tiền thừa là 5.000 đồng. API dùng giao dịch EF Core để lưu hóa đơn, trừ 2 sản phẩm và cộng 2 điểm. Quy ước mẫu là 1 điểm cho mỗi 10.000 đồng. Chưa tích hợp máy in hóa đơn.
-
-![Quầy bán hàng](docs/POS.png)
-
-### Bài tập mở rộng · Báo cáo doanh thu nhanh
-
-Đăng nhập `admin01`, chọn **Báo cáo doanh thu**, đặt ngày **01/10/2026** rồi bấm **Xem báo cáo**. Với dữ liệu mẫu có 3 hóa đơn, tổng cộng 247.000 đồng. Sản phẩm bán chạy nhất theo số lượng là Mì Tôm Hảo Hảo Chua Cay Gói 75g.
-
-![Báo cáo doanh thu](docs/BaoCao.png)
-
-## 4. Tài liệu và tác giả
-
-- [Bài thực hành buổi 3](https://docs.google.com/document/d/1BLnAMTjeSj4NIg84KWx2-Wf_hdriX_yXAWT17gy_meg/edit) · [Bài thực hành buổi 4](https://docs.google.com/document/d/1vapPeDNkpH4cMzYoMBTOl_pyNV9usHlUwo_W1-PuKkw/edit) · [Slide và phụ lục](https://drive.google.com/drive/folders/1q_2o_Yzav1CGKMG94iYkHjja2TrI2KEW)
-- Họ tên sinh viên · Trịnh Khánh Hòa
-- Mã sinh viên · 2124110293
-- Lớp học phần · ccq2411E
+Script chạy API riêng, tạo LocalDB có tên ngẫu nhiên rồi xóa đúng CSDL thử nghiệm khi kết thúc. Script đối chiếu SQL trước và sau giao dịch, kiểm tra phân quyền, báo cáo, hủy hai lần và hai thu ngân cùng mua hết kho. Thời gian tra mã là trung vị 11 lượt HTTP sau lần gọi đầu, mục tiêu dưới 100 ms trên máy thực hành.

@@ -1,0 +1,116 @@
+#requires -Version 7.2
+$ErrorActionPreference = 'Stop'
+$api = Join-Path $PSScriptRoot '../MiniSupermarket.API'
+$name = 'GourmetTest_' + [guid]::NewGuid().ToString('N')
+$server = 'Server=(localdb)\MSSQLLocalDB;Integrated Security=true;TrustServerCertificate=true;Pooling=false'
+$url = 'http://127.0.0.1:51875'
+function Confirm-Test($condition, $label) {
+    if (!$condition) { throw $label }
+    Write-Host "OK  $label"
+}
+function Get-State {
+    $cmd = $db.CreateCommand()
+    $cmd.CommandText = "SELECT CONCAT((SELECT COUNT(*) FROM Orders), '/',
+              (SELECT COUNT(*) FROM OrderDetails), '/',
+              (SELECT StockQuantity FROM Products WHERE ProductId=1), '/',
+              (SELECT StockQuantity FROM Products WHERE ProductId=5), '/',
+              (SELECT RewardPoints FROM Customers WHERE CustomerId=1))"
+    $cmd.ExecuteScalar()
+}
+function Invoke-Route($path, $method='GET', $body=$null, $expected=200, $headers=$admin) {
+    $result = Invoke-RestMethod "$url/api/$path" -Method $method -Headers $headers -Body $body -ContentType 'application/json' -SkipHttpErrorCheck -StatusCodeVariable status
+    if ($status -ne $expected) { throw "$path HTTP $status $($result | ConvertTo-Json -Depth 5)" }
+    $result
+}
+function Get-Login($user) {
+    $login = Invoke-Route 'auth/login' POST (@{username=$user;password='123456'} | ConvertTo-Json) 200 @{}
+    @{Authorization="Bearer $($login.token)"}
+}
+$process = [Diagnostics.Process]::new()
+$start = $process.StartInfo
+$start.FileName = 'dotnet'
+$start.WorkingDirectory = $api
+$start.Arguments = "bin/Debug/net8.0/MiniSupermarket.API.dll --urls $url"
+$start.UseShellExecute = $false
+$start.CreateNoWindow = $true
+$start.RedirectStandardOutput = $true
+$start.Environment['ConnectionStrings__DefaultConnection'] = "$server;Database=$name"
+$start.Environment['ASPNETCORE_ENVIRONMENT'] = 'Development'
+$start.Environment['UseHttpsRedirection'] = 'false'
+$db = [System.Data.SqlClient.SqlConnection]::new("$server;Database=$name")
+try {
+    if (Get-NetTCPConnection -LocalPort 51875 -State Listen -ErrorAction SilentlyContinue) {
+        throw 'Cổng thử nghiệm 51875 đang được dùng.'
+    }
+    $null = $process.Start()
+    $output = $process.StandardOutput.ReadToEndAsync()
+    foreach ($attempt in 1..40) {
+        if ($process.HasExited) { throw $output.Result }
+        try { $null = Invoke-RestMethod "$url/swagger/v1/swagger.json"; break }
+        catch { Start-Sleep -Milliseconds 500 }
+    }
+    $db.Open()
+    $admin = Get-Login admin01
+    $cashier = Get-Login cashier01
+    $initial = Get-State
+    Confirm-Test ($initial -eq '15/23/150/110/150') "Dữ liệu gốc $initial"
+    $cmd = $db.CreateCommand()
+    $cmd.CommandText = "SELECT COUNT(*) FROM Orders o OUTER APPLY
+        (SELECT SUM(Quantity) qty, SUM(LineTotal) amount FROM OrderDetails d WHERE d.OrderId=o.OrderId) t
+        WHERE t.qty IS NULL OR t.qty<>o.TotalItems OR t.amount<>o.FinalAmount OR FLOOR(t.amount/10000)<>o.RewardPoints"
+    Confirm-Test ($cmd.ExecuteScalar() -eq 0) 'Tổng tiền, số lượng và điểm của 15 hóa đơn mẫu'
+    $barcode = 'ado-products/barcode/893456789001'
+    $product = Invoke-Route $barcode
+    $times = 1..11 | ForEach-Object { (Measure-Command { Invoke-Route $barcode }).TotalMilliseconds } | Sort-Object
+    Confirm-Test ($product.price -eq 35000) "Mã vạch, trung vị 11 lần sau khởi động $([math]::Round($times[5],2)) ms"
+    $null = Invoke-Route 'ado-products/barcode/unknown' GET $null 404
+    Confirm-Test ((Invoke-Route 'ado-products/disconnected-cache').Count -eq 20) 'DataTable đủ hàng'
+    $low = Invoke-Route 'ado-products/filter-stock?minStock=50'
+    Confirm-Test ($low.Count -gt 0 -and ($low.stockQuantity | Measure-Object -Maximum).Maximum -le 50) 'Lọc tồn kho'
+    Confirm-Test (((Invoke-Route 'ado-products/count-by-category').total | Measure-Object -Sum).Sum -eq 20) 'Đếm theo nhóm'
+    $sales = Invoke-Route 'reports/revenue-by-cashier'
+    Confirm-Test ($sales.Count -eq 5 -and ($sales.totalOrders | Measure-Object -Sum).Sum -eq 15) '5 thu ngân, 15 hóa đơn'
+    $day = Invoke-Route 'reports/revenue-by-date-range?fromDate=2026-10-01&toDate=2026-10-01'
+    Confirm-Test (($day.totalRevenue | Measure-Object -Sum).Sum -eq 1177000) 'Tính cả ngày cuối'
+    Confirm-Test ((Invoke-Route 'reports/top5-selling-products').Count -eq 5) 'Top 5'
+    $null = Invoke-Route checkout POST '{"items":[{"productId":1,"quantity":1,"price":1}]}' 400
+    $null = Invoke-Route checkout POST '{"items":[{"productId":1,"quantity":1}],"cashReceived":100}' 400
+    $null = Invoke-Route checkout POST '{"items":[{"productId":1,"quantity":0}]}' 400
+    Confirm-Test ((Get-State) -eq $initial) 'Từ chối giá sai, thiếu tiền và số lượng bằng 0'
+    $bad = '{"customerId":1,"items":[{"productId":1,"quantity":1},{"productId":2,"quantity":999}]}'
+    $null = Invoke-Route checkout POST $bad 400
+    Confirm-Test ((Get-State) -eq $initial) 'Rollback khi mặt hàng thứ hai thiếu tồn'
+    $good = '{"cashierUsername":"cashier01","customerId":1,"items":[{"productId":1,"quantity":2,"unitPrice":35000},{"productId":5,"quantity":3,"unitPrice":79000}]}'
+    $order = Invoke-Route checkout POST $good 200 $cashier
+    Confirm-Test ($order.finalAmount -eq 307000 -and (Get-State) -eq '16/25/148/107/180') 'Thanh toán, chi tiết, tồn và điểm'
+    $cancel = "checkout/cancel/$($order.orderId)"
+    $null = Invoke-Route $cancel DELETE $null 403 $cashier
+    $null = Invoke-Route $cancel DELETE
+    $null = Invoke-Route $cancel DELETE $null 400
+    Confirm-Test ((Get-State) -eq $initial) 'Hoàn kho và điểm đúng một lần'
+    $client = [Net.Http.HttpClient]::new()
+    $tasks = foreach ($user in $cashier,(Get-Login cashier02)) {
+        $request = [Net.Http.HttpRequestMessage]::new('POST',"$url/api/checkout")
+        $request.Headers.Add('Authorization',$user.Authorization)
+        $request.Content = [Net.Http.StringContent]::new('{"items":[{"productId":1,"quantity":150}]}',[Text.Encoding]::UTF8,'application/json')
+        $client.SendAsync($request)
+    }
+    $responses = $tasks | ForEach-Object { $_.GetAwaiter().GetResult() }
+    Confirm-Test ((($responses.StatusCode.value__ | Sort-Object) -join ',') -eq '200,400') 'Hai thu ngân, một đơn thành công'
+    $sold = ($responses | Where-Object IsSuccessStatusCode).Content.ReadAsStringAsync().Result | ConvertFrom-Json
+    $null = Invoke-Route "checkout/cancel/$($sold.orderId)" DELETE
+    Confirm-Test ((Get-State) -eq $initial) 'Khách lẻ và đối soát cuối'
+}
+finally {
+    $db.Dispose()
+    if ($output) {
+        if (!$process.HasExited) { $process.Kill(); $process.WaitForExit() }
+        $output.Result | Set-Content "$env:TEMP/$name.log"
+    }
+    $master = [System.Data.SqlClient.SqlConnection]::new("$server;Database=master")
+    $master.Open()
+    $drop = $master.CreateCommand()
+    $drop.CommandText = "DROP DATABASE IF EXISTS [$name]"
+    $null = $drop.ExecuteNonQuery()
+    $master.Dispose()
+}
