@@ -8,7 +8,7 @@ namespace Gourmet.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Roles = "Admin")]
+[Authorize(Roles = "Admin,Cashier")]
 public sealed partial class ReportsController(GourmetDbContext db) : ControllerBase
 {
     [HttpGet("quick")]
@@ -18,6 +18,8 @@ public sealed partial class ReportsController(GourmetDbContext db) : ControllerB
         var start = date.ToDateTime(TimeOnly.MinValue);
         var end = start.AddDays(1);
         var orders = db.Orders.Where(o => o.CreatedDate >= start && o.CreatedDate < end);
+        if (!User.IsInRole("Admin"))
+            orders = orders.Where(o => o.CashierUsername == User.Identity!.Name);
         var totals = await orders.GroupBy(o => 1)
             .Select(g => new { Count = g.Count(), Revenue = g.Sum(o => o.FinalAmount) })
             .SingleOrDefaultAsync();

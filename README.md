@@ -22,7 +22,7 @@ API dùng EF Core cho quản lý dữ liệu và ADO.NET cho POS, cùng kết n�
 | Đăng nhập mẫu | Quyền |
 | --- | --- |
 | admin01 · Trịnh Khánh Hòa | Quản trị, bán hàng, báo cáo và hủy đơn |
-| cashier01 đến cashier06 | POS và khách hàng |
+| cashier01 đến cashier06 | POS, tra cứu sản phẩm, khách hàng, hóa đơn và doanh thu cá nhân |
 | ware01 đến ware05 | Sản phẩm, nhóm hàng và tra cứu tồn |
 
 Mật khẩu thực hành là `123456`. Chỉ dùng trên máy cục bộ. Trong Swagger, gọi `POST /api/auth/login` với `{"username":"admin01","password":"123456"}`, dán trường `token` vào **Authorize**.
@@ -75,7 +75,9 @@ Chạy `dotnet run --project Gourmet.Lab05.AdoNet` sau khi tạo CSDL. Chọn 1 
 | `/api/reports/revenue-by-cashier` | sp_GetRevenueByCashier, 5 thu ngân phát sinh 15 đơn mẫu |
 | `/api/reports/revenue-by-date-range?fromDate=2026-10-01&toDate=2026-10-01` | sp_GetRevenueByDateRange, tính cả ngày cuối |
 | `/api/reports/top5-selling-products` | sp_GetTop5SellingProducts, xếp theo tổng số lượng bán |
-| `/api/reports/quick?date=2026-10-01` | 3 hóa đơn, 1.177.000 đồng, bánh quy lúa mì Anh bán chạy nhất |
+| `/api/reports/quick?date=2026-10-01` | Admin xem cả cửa hàng (3 hóa đơn, 1.177.000 đồng). Thu ngân chỉ xem đơn mình lập. |
+
+Đăng nhập **cashier01**, mở **Doanh thu của tôi**, chọn **01/10/2026** rồi bấm **Xem báo cáo**. Dữ liệu mẫu có 2 hóa đơn, tổng cộng 527.000 đồng. Sốt cà chua basil Ý 350 g bán chạy nhất.
 
 [Xem ba thủ tục SQL](Gourmet.API/Migrations/20261227000000_BaoCao.cs) · [Mã giao dịch](Gourmet.API/Controllers/CheckoutController.cs)
 

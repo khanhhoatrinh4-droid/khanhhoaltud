@@ -87,6 +87,18 @@ try {
     $counts = Invoke-Route 'ado-products/count-by-category'
     Confirm-Test ($categories.Count -eq 20 -and $counts.Count -eq 20 -and
         !($counts | Where-Object total -ne 2)) '20 danh mục, mỗi danh mục có 2 sản phẩm'
+    $quick = 'reports/quick?date=2026-10-01'
+    $personal = Invoke-Route "$quick&cashierUsername=cashier02" GET $null 200 $cashier
+    Confirm-Test ($personal.totalOrders -eq 2 -and $personal.totalRevenue -eq 527000 -and
+        $personal.bestSeller -eq 'Sốt cà chua basil Ý 350 g') 'Doanh thu và hàng bán chạy chỉ tính theo tài khoản đăng nhập'
+    $store = Invoke-Route $quick
+    Confirm-Test ($store.totalOrders -eq 3 -and $store.totalRevenue -eq 1177000) 'Admin xem doanh thu toàn cửa hàng'
+    $empty = Invoke-Route $quick GET $null 200 (Get-Login cashier06)
+    Confirm-Test ($empty.totalRevenue -eq 0 -and $empty.totalOrders -eq 0 -and !$empty.bestSeller) 'Thu ngân chưa có đơn'
+    $null = Invoke-Route $quick GET $null 403 $warehouse
+    foreach ($route in 'reports/revenue-by-cashier','reports/revenue-by-date-range','reports/top5-selling-products') {
+        $null = Invoke-Route $route GET $null 403 $cashier
+    }
     $sales = Invoke-Route 'reports/revenue-by-cashier'
     Confirm-Test ($sales.Count -eq 5 -and ($sales.totalOrders | Measure-Object -Sum).Sum -eq 15) '5 thu ngân, 15 hóa đơn'
     $day = Invoke-Route 'reports/revenue-by-date-range?fromDate=2026-10-01&toDate=2026-10-01'

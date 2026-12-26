@@ -46,7 +46,8 @@ internal sealed class FormMainShell : Form
 
         // Thêm từ dưới lên theo thứ tự DockStyle.Top.
         AddMenu("btnUserManage", "🛡   Quản trị tài khoản", () => new FormUserManagement());
-        AddMenu("btnReports", "📊   Báo cáo doanh thu", () => new FormQuickReport());
+        AddMenu("btnReports", SessionManager.CurrentRole == "Cashier" ? "📊   Doanh thu của tôi" : "📊   Báo cáo doanh thu",
+            () => new FormQuickReport(), "Cashier");
         AddMenu("btnCustomer", "👥   Quản lý khách hàng", () => new FormCustomerManagement(), "Cashier");
         var products = AddMenu("btnProduct", "📦   Quản lý sản phẩm", () => new FormProductManagement(), "Warehouse");
         var categories = AddMenu("btnCategory", "📁   Quản lý danh mục", () => new FormCategoryManagement(), "Warehouse");

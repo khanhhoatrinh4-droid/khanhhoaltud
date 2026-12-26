@@ -13,7 +13,7 @@ internal sealed class FormQuickReport : WorkspaceForm
         SuspendLayout();
         AutoScaleDimensions = new SizeF(96, 96);
         AutoScaleMode = AutoScaleMode.Dpi;
-        Text = "Báo cáo doanh thu theo ngày";
+        Text = SessionManager.CurrentRole == "Cashier" ? "Doanh thu của tôi theo ngày" : "Báo cáo doanh thu theo ngày";
         var bar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 64 };
         var run = ManagementForm.CreateButton("Xem báo cáo", "btnRunReport", ManagementForm.Navy);
         run.Dock = DockStyle.None;

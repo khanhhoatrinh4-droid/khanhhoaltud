@@ -1,4 +1,5 @@
 using System.Data;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -7,10 +8,10 @@ namespace Gourmet.API.Controllers;
 
 public sealed partial class ReportsController
 {
-    [HttpGet("revenue-by-cashier")]
+    [HttpGet("revenue-by-cashier"), Authorize(Roles = "Admin")]
     public Task<IActionResult> RevenueByCashier() => Report("dbo.sp_GetRevenueByCashier");
 
-    [HttpGet("revenue-by-date-range")]
+    [HttpGet("revenue-by-date-range"), Authorize(Roles = "Admin")]
     public Task<IActionResult> RevenueByDateRange(DateOnly fromDate, DateOnly toDate)
     {
         if (fromDate.Year < 1753 || fromDate > toDate || toDate == DateOnly.MaxValue)
@@ -20,7 +21,7 @@ public sealed partial class ReportsController
             new SqlParameter("@ToDate", SqlDbType.DateTime) { Value = toDate.ToDateTime(TimeOnly.MinValue) });
     }
 
-    [HttpGet("top5-selling-products")]
+    [HttpGet("top5-selling-products"), Authorize(Roles = "Admin")]
     public Task<IActionResult> TopSelling() => Report("dbo.sp_GetTop5SellingProducts");
 
     private async Task<IActionResult> Report(string procedure, params SqlParameter[] parameters)
