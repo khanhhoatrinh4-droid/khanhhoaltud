@@ -18,7 +18,7 @@ public sealed class ProductsController(GourmetDbContext db) : ControllerBase
         return product is null ? NotFound(new { message = "Không tìm thấy mã vạch." }) : Ok(product);
     }
 
-    [Authorize(Roles = "Admin,Warehouse")]
+    [Authorize(Roles = "Admin,Warehouse,Cashier")]
     [HttpGet]
     [HttpGet("search")]
     public async Task<List<Product>> GetAll(string? keyword, int? categoryId)
@@ -26,12 +26,14 @@ public sealed class ProductsController(GourmetDbContext db) : ControllerBase
         var query = db.Products.AsNoTracking();
         if (categoryId.HasValue)
             query = query.Where(x => x.CategoryId == categoryId);
+        int productId = 0;
         if (!string.IsNullOrWhiteSpace(keyword))
         {
             keyword = keyword.Trim();
-            query = query.Where(x => x.Barcode.Contains(keyword) || x.ProductName.Contains(keyword));
+            int.TryParse(keyword, out productId);
+            query = query.Where(x => x.ProductId == productId || x.Barcode.Contains(keyword) || x.ProductName.Contains(keyword));
         }
-        return await query.OrderBy(x => x.ProductId).ToListAsync();
+        return await query.OrderByDescending(x => x.ProductId == productId).ThenBy(x => x.ProductId).ToListAsync();
     }
 
     [Authorize(Roles = "Admin,Warehouse")]
