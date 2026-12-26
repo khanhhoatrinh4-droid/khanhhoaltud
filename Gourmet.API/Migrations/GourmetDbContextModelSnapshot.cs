@@ -106,6 +106,66 @@ namespace Gourmet.API.Migrations
                             CategoryId = 10,
                             CategoryName = "Nước trái cây",
                             Description = "Nước ép táo New Zealand 1 lít, Nước ép nho đỏ Tây Ban Nha 1 lít"
+                        },
+                        new
+                        {
+                            CategoryId = 11,
+                            CategoryName = "Trái cây tươi",
+                            Description = "Táo Envy New Zealand túi 1 kg, Nho xanh không hạt Úc hộp 500 g"
+                        },
+                        new
+                        {
+                            CategoryId = 12,
+                            CategoryName = "Thịt bò nhập khẩu",
+                            Description = "Thăn ngoại bò Úc 300 g, Ba chỉ bò Mỹ cuộn 500 g"
+                        },
+                        new
+                        {
+                            CategoryId = 13,
+                            CategoryName = "Hải sản đông lạnh",
+                            Description = "Phi lê cá hồi Na Uy 250 g, Sò điệp Nhật Bản 300 g"
+                        },
+                        new
+                        {
+                            CategoryId = 14,
+                            CategoryName = "Thịt nguội và xúc xích",
+                            Description = "Thịt nguội Parma Ý 80 g, Xúc xích Bratwurst Đức 300 g"
+                        },
+                        new
+                        {
+                            CategoryId = 15,
+                            CategoryName = "Ngũ cốc ăn sáng",
+                            Description = "Yến mạch cán dẹt Úc 500 g, Ngũ cốc granola trái cây Đức 375 g"
+                        },
+                        new
+                        {
+                            CategoryId = 16,
+                            CategoryName = "Mật ong và mứt",
+                            Description = "Mật ong Manuka New Zealand 250 g, Mứt dâu tây Pháp 370 g"
+                        },
+                        new
+                        {
+                            CategoryId = 17,
+                            CategoryName = "Gạo và ngũ cốc nguyên hạt",
+                            Description = "Gạo Japonica Nhật Bản 2 kg, Hạt diêm mạch Peru 500 g"
+                        },
+                        new
+                        {
+                            CategoryId = 18,
+                            CategoryName = "Rong biển và tảo",
+                            Description = "Rong biển cuộn cơm Hàn Quốc 10 lá, Tảo bẹ kombu Nhật Bản 100 g"
+                        },
+                        new
+                        {
+                            CategoryId = 19,
+                            CategoryName = "Kem lạnh",
+                            Description = "Kem vani Pháp 460 ml, Kem trà xanh Nhật Bản 100 ml"
+                        },
+                        new
+                        {
+                            CategoryId = 20,
+                            CategoryName = "Trái cây sấy",
+                            Description = "Nam việt quất sấy Mỹ 200 g, Mơ sấy Thổ Nhĩ Kỳ 250 g"
                         });
                 });
 
@@ -956,6 +1016,186 @@ namespace Gourmet.API.Migrations
                             Price = 105000m,
                             ProductName = "Nước ép nho đỏ Tây Ban Nha 1 lít",
                             StockQuantity = 42
+                        },
+                        new
+                        {
+                            ProductId = 21,
+                            Barcode = "893456789021",
+                            CategoryId = 11,
+                            Price = 159000m,
+                            ProductName = "Táo Envy New Zealand túi 1 kg",
+                            StockQuantity = 32
+                        },
+                        new
+                        {
+                            ProductId = 22,
+                            Barcode = "893456789022",
+                            CategoryId = 11,
+                            Price = 129000m,
+                            ProductName = "Nho xanh không hạt Úc hộp 500 g",
+                            StockQuantity = 24
+                        },
+                        new
+                        {
+                            ProductId = 23,
+                            Barcode = "893456789023",
+                            CategoryId = 12,
+                            Price = 195000m,
+                            ProductName = "Thăn ngoại bò Úc 300 g",
+                            StockQuantity = 18
+                        },
+                        new
+                        {
+                            ProductId = 24,
+                            Barcode = "893456789024",
+                            CategoryId = 12,
+                            Price = 149000m,
+                            ProductName = "Ba chỉ bò Mỹ cuộn 500 g",
+                            StockQuantity = 25
+                        },
+                        new
+                        {
+                            ProductId = 25,
+                            Barcode = "893456789025",
+                            CategoryId = 13,
+                            Price = 165000m,
+                            ProductName = "Phi lê cá hồi Na Uy 250 g",
+                            StockQuantity = 22
+                        },
+                        new
+                        {
+                            ProductId = 26,
+                            Barcode = "893456789026",
+                            CategoryId = 13,
+                            Price = 235000m,
+                            ProductName = "Sò điệp Nhật Bản 300 g",
+                            StockQuantity = 16
+                        },
+                        new
+                        {
+                            ProductId = 27,
+                            Barcode = "893456789027",
+                            CategoryId = 14,
+                            Price = 139000m,
+                            ProductName = "Thịt nguội Parma Ý 80 g",
+                            StockQuantity = 20
+                        },
+                        new
+                        {
+                            ProductId = 28,
+                            Barcode = "893456789028",
+                            CategoryId = 14,
+                            Price = 115000m,
+                            ProductName = "Xúc xích Bratwurst Đức 300 g",
+                            StockQuantity = 30
+                        },
+                        new
+                        {
+                            ProductId = 29,
+                            Barcode = "893456789029",
+                            CategoryId = 15,
+                            Price = 79000m,
+                            ProductName = "Yến mạch cán dẹt Úc 500 g",
+                            StockQuantity = 50
+                        },
+                        new
+                        {
+                            ProductId = 30,
+                            Barcode = "893456789030",
+                            CategoryId = 15,
+                            Price = 125000m,
+                            ProductName = "Ngũ cốc granola trái cây Đức 375 g",
+                            StockQuantity = 36
+                        },
+                        new
+                        {
+                            ProductId = 31,
+                            Barcode = "893456789031",
+                            CategoryId = 16,
+                            Price = 449000m,
+                            ProductName = "Mật ong Manuka New Zealand 250 g",
+                            StockQuantity = 12
+                        },
+                        new
+                        {
+                            ProductId = 32,
+                            Barcode = "893456789032",
+                            CategoryId = 16,
+                            Price = 109000m,
+                            ProductName = "Mứt dâu tây Pháp 370 g",
+                            StockQuantity = 28
+                        },
+                        new
+                        {
+                            ProductId = 33,
+                            Barcode = "893456789033",
+                            CategoryId = 17,
+                            Price = 219000m,
+                            ProductName = "Gạo Japonica Nhật Bản 2 kg",
+                            StockQuantity = 35
+                        },
+                        new
+                        {
+                            ProductId = 34,
+                            Barcode = "893456789034",
+                            CategoryId = 17,
+                            Price = 145000m,
+                            ProductName = "Hạt diêm mạch Peru 500 g",
+                            StockQuantity = 27
+                        },
+                        new
+                        {
+                            ProductId = 35,
+                            Barcode = "893456789035",
+                            CategoryId = 18,
+                            Price = 45000m,
+                            ProductName = "Rong biển cuộn cơm Hàn Quốc 10 lá",
+                            StockQuantity = 75
+                        },
+                        new
+                        {
+                            ProductId = 36,
+                            Barcode = "893456789036",
+                            CategoryId = 18,
+                            Price = 119000m,
+                            ProductName = "Tảo bẹ kombu Nhật Bản 100 g",
+                            StockQuantity = 33
+                        },
+                        new
+                        {
+                            ProductId = 37,
+                            Barcode = "893456789037",
+                            CategoryId = 19,
+                            Price = 199000m,
+                            ProductName = "Kem vani Pháp 460 ml",
+                            StockQuantity = 17
+                        },
+                        new
+                        {
+                            ProductId = 38,
+                            Barcode = "893456789038",
+                            CategoryId = 19,
+                            Price = 49000m,
+                            ProductName = "Kem trà xanh Nhật Bản 100 ml",
+                            StockQuantity = 46
+                        },
+                        new
+                        {
+                            ProductId = 39,
+                            Barcode = "893456789039",
+                            CategoryId = 20,
+                            Price = 95000m,
+                            ProductName = "Nam việt quất sấy Mỹ 200 g",
+                            StockQuantity = 38
+                        },
+                        new
+                        {
+                            ProductId = 40,
+                            Barcode = "893456789040",
+                            CategoryId = 20,
+                            Price = 115000m,
+                            ProductName = "Mơ sấy Thổ Nhĩ Kỳ 250 g",
+                            StockQuantity = 26
                         });
                 });
 

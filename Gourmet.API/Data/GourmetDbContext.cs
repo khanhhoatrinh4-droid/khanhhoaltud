@@ -39,7 +39,17 @@ public class GourmetDbContext(DbContextOptions<GourmetDbContext> options) : DbCo
             new Category { CategoryId = 7, CategoryName = "Cà phê và trà", Description = "Cà phê hạt Arabica Colombia 250 g, Trà Earl Grey Anh hộp 25 túi" },
             new Category { CategoryId = 8, CategoryName = "Hạt dinh dưỡng", Description = "Hạnh nhân rang Mỹ 200 g, Hạt mắc ca Úc 150 g" },
             new Category { CategoryId = 9, CategoryName = "Sô cô la", Description = "Sô cô la đen 70% Bỉ 100 g, Sô cô la sữa Thụy Sĩ 100 g" },
-            new Category { CategoryId = 10, CategoryName = "Nước trái cây", Description = "Nước ép táo New Zealand 1 lít, Nước ép nho đỏ Tây Ban Nha 1 lít" });
+            new Category { CategoryId = 10, CategoryName = "Nước trái cây", Description = "Nước ép táo New Zealand 1 lít, Nước ép nho đỏ Tây Ban Nha 1 lít" },
+            new Category { CategoryId = 11, CategoryName = "Trái cây tươi", Description = "Táo Envy New Zealand túi 1 kg, Nho xanh không hạt Úc hộp 500 g" },
+            new Category { CategoryId = 12, CategoryName = "Thịt bò nhập khẩu", Description = "Thăn ngoại bò Úc 300 g, Ba chỉ bò Mỹ cuộn 500 g" },
+            new Category { CategoryId = 13, CategoryName = "Hải sản đông lạnh", Description = "Phi lê cá hồi Na Uy 250 g, Sò điệp Nhật Bản 300 g" },
+            new Category { CategoryId = 14, CategoryName = "Thịt nguội và xúc xích", Description = "Thịt nguội Parma Ý 80 g, Xúc xích Bratwurst Đức 300 g" },
+            new Category { CategoryId = 15, CategoryName = "Ngũ cốc ăn sáng", Description = "Yến mạch cán dẹt Úc 500 g, Ngũ cốc granola trái cây Đức 375 g" },
+            new Category { CategoryId = 16, CategoryName = "Mật ong và mứt", Description = "Mật ong Manuka New Zealand 250 g, Mứt dâu tây Pháp 370 g" },
+            new Category { CategoryId = 17, CategoryName = "Gạo và ngũ cốc nguyên hạt", Description = "Gạo Japonica Nhật Bản 2 kg, Hạt diêm mạch Peru 500 g" },
+            new Category { CategoryId = 18, CategoryName = "Rong biển và tảo", Description = "Rong biển cuộn cơm Hàn Quốc 10 lá, Tảo bẹ kombu Nhật Bản 100 g" },
+            new Category { CategoryId = 19, CategoryName = "Kem lạnh", Description = "Kem vani Pháp 460 ml, Kem trà xanh Nhật Bản 100 ml" },
+            new Category { CategoryId = 20, CategoryName = "Trái cây sấy", Description = "Nam việt quất sấy Mỹ 200 g, Mơ sấy Thổ Nhĩ Kỳ 250 g" });
 
         modelBuilder.Entity<Product>().HasData(
             new Product { ProductId = 1, Barcode = "893456789001", ProductName = "Mì ramen vị miso Nhật Bản 100 g", Price = 35000m, StockQuantity = 150, CategoryId = 1 },
@@ -61,7 +71,27 @@ public class GourmetDbContext(DbContextOptions<GourmetDbContext> options) : DbCo
             new Product { ProductId = 17, Barcode = "893456789017", ProductName = "Trà Earl Grey Anh hộp 25 túi", Price = 125000m, StockQuantity = 96, CategoryId = 7 },
             new Product { ProductId = 18, Barcode = "893456789018", ProductName = "Hạt mắc ca Úc 150 g", Price = 169000m, StockQuantity = 50, CategoryId = 8 },
             new Product { ProductId = 19, Barcode = "893456789019", ProductName = "Sô cô la sữa Thụy Sĩ 100 g", Price = 85000m, StockQuantity = 56, CategoryId = 9 },
-            new Product { ProductId = 20, Barcode = "893456789020", ProductName = "Nước ép nho đỏ Tây Ban Nha 1 lít", Price = 105000m, StockQuantity = 42, CategoryId = 10 });
+            new Product { ProductId = 20, Barcode = "893456789020", ProductName = "Nước ép nho đỏ Tây Ban Nha 1 lít", Price = 105000m, StockQuantity = 42, CategoryId = 10 },
+            new Product { ProductId = 21, Barcode = "893456789021", ProductName = "Táo Envy New Zealand túi 1 kg", Price = 159000m, StockQuantity = 32, CategoryId = 11 },
+            new Product { ProductId = 22, Barcode = "893456789022", ProductName = "Nho xanh không hạt Úc hộp 500 g", Price = 129000m, StockQuantity = 24, CategoryId = 11 },
+            new Product { ProductId = 23, Barcode = "893456789023", ProductName = "Thăn ngoại bò Úc 300 g", Price = 195000m, StockQuantity = 18, CategoryId = 12 },
+            new Product { ProductId = 24, Barcode = "893456789024", ProductName = "Ba chỉ bò Mỹ cuộn 500 g", Price = 149000m, StockQuantity = 25, CategoryId = 12 },
+            new Product { ProductId = 25, Barcode = "893456789025", ProductName = "Phi lê cá hồi Na Uy 250 g", Price = 165000m, StockQuantity = 22, CategoryId = 13 },
+            new Product { ProductId = 26, Barcode = "893456789026", ProductName = "Sò điệp Nhật Bản 300 g", Price = 235000m, StockQuantity = 16, CategoryId = 13 },
+            new Product { ProductId = 27, Barcode = "893456789027", ProductName = "Thịt nguội Parma Ý 80 g", Price = 139000m, StockQuantity = 20, CategoryId = 14 },
+            new Product { ProductId = 28, Barcode = "893456789028", ProductName = "Xúc xích Bratwurst Đức 300 g", Price = 115000m, StockQuantity = 30, CategoryId = 14 },
+            new Product { ProductId = 29, Barcode = "893456789029", ProductName = "Yến mạch cán dẹt Úc 500 g", Price = 79000m, StockQuantity = 50, CategoryId = 15 },
+            new Product { ProductId = 30, Barcode = "893456789030", ProductName = "Ngũ cốc granola trái cây Đức 375 g", Price = 125000m, StockQuantity = 36, CategoryId = 15 },
+            new Product { ProductId = 31, Barcode = "893456789031", ProductName = "Mật ong Manuka New Zealand 250 g", Price = 449000m, StockQuantity = 12, CategoryId = 16 },
+            new Product { ProductId = 32, Barcode = "893456789032", ProductName = "Mứt dâu tây Pháp 370 g", Price = 109000m, StockQuantity = 28, CategoryId = 16 },
+            new Product { ProductId = 33, Barcode = "893456789033", ProductName = "Gạo Japonica Nhật Bản 2 kg", Price = 219000m, StockQuantity = 35, CategoryId = 17 },
+            new Product { ProductId = 34, Barcode = "893456789034", ProductName = "Hạt diêm mạch Peru 500 g", Price = 145000m, StockQuantity = 27, CategoryId = 17 },
+            new Product { ProductId = 35, Barcode = "893456789035", ProductName = "Rong biển cuộn cơm Hàn Quốc 10 lá", Price = 45000m, StockQuantity = 75, CategoryId = 18 },
+            new Product { ProductId = 36, Barcode = "893456789036", ProductName = "Tảo bẹ kombu Nhật Bản 100 g", Price = 119000m, StockQuantity = 33, CategoryId = 18 },
+            new Product { ProductId = 37, Barcode = "893456789037", ProductName = "Kem vani Pháp 460 ml", Price = 199000m, StockQuantity = 17, CategoryId = 19 },
+            new Product { ProductId = 38, Barcode = "893456789038", ProductName = "Kem trà xanh Nhật Bản 100 ml", Price = 49000m, StockQuantity = 46, CategoryId = 19 },
+            new Product { ProductId = 39, Barcode = "893456789039", ProductName = "Nam việt quất sấy Mỹ 200 g", Price = 95000m, StockQuantity = 38, CategoryId = 20 },
+            new Product { ProductId = 40, Barcode = "893456789040", ProductName = "Mơ sấy Thổ Nhĩ Kỳ 250 g", Price = 115000m, StockQuantity = 26, CategoryId = 20 });
 
         modelBuilder.Entity<Customer>().HasData(
             new Customer { CustomerId = 1, CustomerName = "Nguyễn Văn A", PhoneNumber = "0901122334", Address = "32 Lê Duẩn, phường Sài Gòn, Thành phố Hồ Chí Minh", RewardPoints = 150, MembershipRank = "Vàng" },

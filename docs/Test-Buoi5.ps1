@@ -1,4 +1,5 @@
 #requires -Version 7.2
+param([ValidateSet('Debug', 'Release')][string]$Configuration = 'Debug')
 $ErrorActionPreference = 'Stop'
 $api = Join-Path $PSScriptRoot '../Gourmet.API'
 $name = 'GourmetTest_' + [guid]::NewGuid().ToString('N')
@@ -30,7 +31,7 @@ $process = [Diagnostics.Process]::new()
 $start = $process.StartInfo
 $start.FileName = 'dotnet'
 $start.WorkingDirectory = $api
-$start.Arguments = "bin/Debug/net8.0/Gourmet.API.dll --urls $url"
+$start.Arguments = "bin/$Configuration/net8.0/Gourmet.API.dll --urls $url"
 $start.UseShellExecute = $false
 $start.CreateNoWindow = $true
 $start.RedirectStandardOutput = $true
@@ -61,7 +62,7 @@ try {
     $catalog = Invoke-Route 'products?keyword=1' GET $null 200 $cashier
     Confirm-Test ($catalog[0].productId -eq 1 -and $catalog[0].barcode -eq '893456789001') 'Tra mã SP tại quầy'
     $list = Invoke-Route products GET $null 200 $cashier
-    Confirm-Test ($list.Count -eq 20) 'Thu ngân xem được danh sách sản phẩm'
+    Confirm-Test ($list.Count -eq 40) 'Thu ngân xem được danh sách sản phẩm'
     $sample = $catalog[0] | ConvertTo-Json
     $null = Invoke-Route products POST $sample 403 $cashier
     $null = Invoke-Route products/1 PUT $sample 403 $cashier
@@ -79,10 +80,13 @@ try {
     $times = 1..11 | ForEach-Object { (Measure-Command { Invoke-Route $barcode }).TotalMilliseconds } | Sort-Object
     Confirm-Test ($product.price -eq 35000) "Mã vạch, trung vị 11 lần sau khởi động $([math]::Round($times[5],2)) ms"
     $null = Invoke-Route 'ado-products/barcode/unknown' GET $null 404
-    Confirm-Test ((Invoke-Route 'ado-products/disconnected-cache').Count -eq 20) 'DataTable đủ hàng'
+    Confirm-Test ((Invoke-Route 'ado-products/disconnected-cache').Count -eq 40) 'DataTable đủ hàng'
     $low = Invoke-Route 'ado-products/filter-stock?minStock=50'
     Confirm-Test ($low.Count -gt 0 -and ($low.stockQuantity | Measure-Object -Maximum).Maximum -le 50) 'Lọc tồn kho'
-    Confirm-Test (((Invoke-Route 'ado-products/count-by-category').total | Measure-Object -Sum).Sum -eq 20) 'Đếm theo nhóm'
+    $categories = Invoke-Route categories
+    $counts = Invoke-Route 'ado-products/count-by-category'
+    Confirm-Test ($categories.Count -eq 20 -and $counts.Count -eq 20 -and
+        !($counts | Where-Object total -ne 2)) '20 danh mục, mỗi danh mục có 2 sản phẩm'
     $sales = Invoke-Route 'reports/revenue-by-cashier'
     Confirm-Test ($sales.Count -eq 5 -and ($sales.totalOrders | Measure-Object -Sum).Sum -eq 15) '5 thu ngân, 15 hóa đơn'
     $day = Invoke-Route 'reports/revenue-by-date-range?fromDate=2026-10-01&toDate=2026-10-01'
