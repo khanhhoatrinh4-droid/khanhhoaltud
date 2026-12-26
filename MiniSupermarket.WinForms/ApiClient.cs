@@ -44,6 +44,15 @@ internal static class ApiClient
         return await response.Content.ReadFromJsonAsync<List<T>>() ?? [];
     }
 
+    public static async Task<Receipt> CheckoutAsync(object body)
+    {
+        using var response = await SendAuthorizedAsync(HttpMethod.Post, "checkout", JsonContent.Create(body));
+        return await response.Content.ReadFromJsonAsync<Receipt>()
+            ?? throw new ApiException("Thiếu thông tin hóa đơn. Kiểm tra giao dịch trước khi bán lại.");
+    }
+
+    internal record Receipt(int OrderId, string OrderCode, decimal FinalAmount, int RewardPointsAdded);
+
     public static async Task CreateAsync<T>(string resource, T item)
     {
         using var response = await SendAuthorizedAsync(HttpMethod.Post, resource, JsonContent.Create(item));

@@ -19,7 +19,7 @@ internal sealed class FormMainShell : Form
         SuspendLayout();
         AutoScaleDimensions = new SizeF(96, 96);
         AutoScaleMode = AutoScaleMode.Dpi;
-        Text = "Hóa phẩm tẩy rửa Gourmet · Trịnh Khánh Hòa";
+        Text = "Cửa hàng Thực phẩm Nhập khẩu Gourmet · Trịnh Khánh Hòa";
         StartPosition = FormStartPosition.CenterScreen;
         Font = new Font("Segoe UI", 10);
         ForeColor = ManagementForm.Navy;
