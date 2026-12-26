@@ -118,7 +118,7 @@ internal sealed class FormPOS : WorkspaceForm
         txtBarcode.ReadOnly = true;
         try
         {
-            var p = await ApiClient.GetAsync<ProductDto>("products/barcode/" + Uri.EscapeDataString(code));
+            var p = await ApiClient.GetAsync<ProductDto>("ado-products/barcode/" + Uri.EscapeDataString(code));
             if (IsDisposed) return;
             int index = cart.FindIndex(i => i.ProductId == p.ProductId);
             int quantity = index < 0 ? 1 : cart[index].Quantity + 1;
