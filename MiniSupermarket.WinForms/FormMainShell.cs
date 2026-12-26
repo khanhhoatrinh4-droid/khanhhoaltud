@@ -19,7 +19,7 @@ internal sealed class FormMainShell : Form
         SuspendLayout();
         AutoScaleDimensions = new SizeF(96, 96);
         AutoScaleMode = AutoScaleMode.Dpi;
-        Text = "Hệ thống Quản lý Bán lẻ và Tồn kho Siêu thị Mini";
+        Text = "Hóa phẩm tẩy rửa Clean House · Trịnh Khánh Hòa";
         StartPosition = FormStartPosition.CenterScreen;
         Font = new Font("Segoe UI", 10);
         ForeColor = ManagementForm.Navy;
@@ -53,7 +53,7 @@ internal sealed class FormMainShell : Form
         var pos = AddMenu("btnPOS", "🛒   Bán hàng (POS)", () => new FormPOS(), "Cashier");
         sidebar.Controls.Add(new Label
         {
-            Dock = DockStyle.Top, Height = 82, Text = "🛒  MiniMart POS", ForeColor = Color.White,
+            Dock = DockStyle.Top, Height = 82, Text = "🛒  Clean House", ForeColor = Color.White,
             TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 15, FontStyle.Bold)
         });
         var logout = ManagementForm.CreateButton("Đăng xuất", "btnLogout", ManagementForm.Teal);

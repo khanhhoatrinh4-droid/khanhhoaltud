@@ -1,4 +1,4 @@
-using MySqlConnector;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
@@ -9,9 +9,9 @@ public sealed class GlobalExceptionFilter(ILogger<GlobalExceptionFilter> logger)
 {
     public void OnException(ExceptionContext context)
     {
-        if (context.Exception is DbUpdateException { InnerException: MySqlException { Number: 1062 or 1451 or 1452 } sql })
+        if (context.Exception is DbUpdateException { InnerException: SqlException { Number: 2601 or 2627 or 547 } sql })
         {
-            var message = sql.Number != 1062
+            var message = sql.Number == 547
                 ? "Dữ liệu đang liên kết với bản ghi khác."
                 : context.RouteData.Values["controller"] switch
                 {

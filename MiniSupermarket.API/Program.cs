@@ -13,10 +13,9 @@ using System.Text;
 var builder = WebApplication.CreateBuilder(args);
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException("Thiếu chuỗi kết nối MySQL.");
-var serverVersion = new Lazy<ServerVersion>(() => ServerVersion.AutoDetect(connectionString));
+    ?? throw new InvalidOperationException("Thiếu chuỗi kết nối SQL Server.");
 builder.Services.AddDbContext<SupermarketDbContext>(options =>
-    options.UseMySql(connectionString, serverVersion.Value));
+    options.UseSqlServer(connectionString));
 
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 var jwt = builder.Configuration.GetSection("JwtSettings");
@@ -90,6 +89,8 @@ var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
+    using var scope = app.Services.CreateScope();
+    await scope.ServiceProvider.GetRequiredService<SupermarketDbContext>().Database.MigrateAsync();
     app.UseSwagger();
     app.UseSwaggerUI();
 }
