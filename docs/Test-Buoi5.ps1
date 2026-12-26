@@ -1,6 +1,6 @@
 #requires -Version 7.2
 $ErrorActionPreference = 'Stop'
-$api = Join-Path $PSScriptRoot '../MiniSupermarket.API'
+$api = Join-Path $PSScriptRoot '../Gourmet.API'
 $name = 'GourmetTest_' + [guid]::NewGuid().ToString('N')
 $server = 'Server=(localdb)\MSSQLLocalDB;Integrated Security=true;TrustServerCertificate=true;Pooling=false'
 $url = 'http://127.0.0.1:51875'
@@ -30,7 +30,7 @@ $process = [Diagnostics.Process]::new()
 $start = $process.StartInfo
 $start.FileName = 'dotnet'
 $start.WorkingDirectory = $api
-$start.Arguments = "bin/Debug/net8.0/MiniSupermarket.API.dll --urls $url"
+$start.Arguments = "bin/Debug/net8.0/Gourmet.API.dll --urls $url"
 $start.UseShellExecute = $false
 $start.CreateNoWindow = $true
 $start.RedirectStandardOutput = $true

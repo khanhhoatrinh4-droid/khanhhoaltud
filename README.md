@@ -9,12 +9,12 @@ Trịnh Khánh Hòa · MSSV 2124110293 · CCQ2411E · [STT 29 trong bảng phân
 ## Chạy trên Windows
 
 1. Cài .NET 8 SDK, Visual Studio có ASP.NET và .NET desktop development, SQL Server Express LocalDB với instance `MSSQLLocalDB`.
-2. Mở `Mini-SuperMarket-TrinhKhanhHoa.sln`, chọn **Gourmet (HTTP localhost)** rồi nhấn F5. Lần đầu chờ API tạo bảng và thủ tục trong `MiniSupermarket_Buoi5` trước khi đăng nhập. Swagger ở [localhost:5123/swagger](http://localhost:5123/swagger).
+2. Mở `Gourmet-TrinhKhanhHoa.sln`, chọn **Gourmet (HTTP localhost)** rồi nhấn F5. Lần đầu chờ API tạo bảng và thủ tục trong `Gourmet_Buoi5` trước khi đăng nhập. Swagger ở [localhost:5123/swagger](http://localhost:5123/swagger).
 3. Để chạy bằng terminal, mở hai cửa sổ tại thư mục dự án. Chạy từng lệnh trong một cửa sổ theo thứ tự dưới đây.
 
 ```powershell
-dotnet run --project MiniSupermarket.API --launch-profile http
-dotnet run --project MiniSupermarket.WinForms --launch-profile http
+dotnet run --project Gourmet.API --launch-profile http
+dotnet run --project Gourmet.WinForms --launch-profile http
 ```
 
 API dùng EF Core cho quản lý dữ liệu và ADO.NET cho POS, cùng kết nối SQL Server. Ở chế độ Development API tự áp dụng migration. Muốn dùng SQL Server khác, đặt biến môi trường `ConnectionStrings__DefaultConnection` tới một CSDL thực hành mới. Bản Buổi 5 không cần XAMPP và không chuyển dữ liệu cá nhân từ MySQL. [Migration MySQL cũ](docs/MySqlMigrations) chỉ để đối chiếu các buổi trước.
@@ -26,6 +26,10 @@ API dùng EF Core cho quản lý dữ liệu và ADO.NET cho POS, cùng kết n�
 | ware01 đến ware05 | Sản phẩm, nhóm hàng và tra cứu tồn |
 
 Mật khẩu thực hành là `123456`. Chỉ dùng trên máy cục bộ. Trong Swagger, gọi `POST /api/auth/login` với `{"username":"admin01","password":"123456"}`, dán trường `token` vào **Authorize**.
+
+## Xem dữ liệu trong SQL Server Management Studio
+
+Kết nối đến `(localdb)\MSSQLLocalDB` bằng Windows Authentication. Mở [Gourmet.sql](docs/Gourmet.sql) rồi nhấn F5 để xem 6 bảng của `Gourmet_Buoi5`. Sau khi bán hàng hoặc hủy đơn trên POS, nhấn F5 trong SSMS để cập nhật kết quả.
 
 ## Thử bán hàng Gourmet
 
@@ -53,7 +57,7 @@ Tổng 307.000 đồng, 5 sản phẩm, cộng 30 điểm. Có thể bỏ `custo
 
 ## Bài tập và báo cáo
 
-Chạy `dotnet run --project Lab05_Tiet1_AdoNet` sau khi tạo CSDL. Chọn 1 để đếm hàng bằng ExecuteScalar, 2 để đặt lại tồn thực bằng ExecuteNonQuery, 3 để đọc từng dòng bằng SqlDataReader, 4 để trừ thử 5 đơn vị rồi gây lỗi và rollback. Bài 2 ghi dữ liệu thật trong CSDL thực hành.
+Chạy `dotnet run --project Gourmet.Lab05.AdoNet` sau khi tạo CSDL. Chọn 1 để đếm hàng bằng ExecuteScalar, 2 để đặt lại tồn thực bằng ExecuteNonQuery, 3 để đọc từng dòng bằng SqlDataReader, 4 để trừ thử 5 đơn vị rồi gây lỗi và rollback. Bài 2 ghi dữ liệu thật trong CSDL thực hành.
 
 | GET trong Swagger | Kết quả |
 | --- | --- |
@@ -66,7 +70,7 @@ Chạy `dotnet run --project Lab05_Tiet1_AdoNet` sau khi tạo CSDL. Chọn 1 đ
 | `/api/reports/top5-selling-products` | sp_GetTop5SellingProducts, xếp theo tổng số lượng bán |
 | `/api/reports/quick?date=2026-10-01` | 3 hóa đơn, 1.177.000 đồng, bánh quy lúa mì Anh bán chạy nhất |
 
-[Xem ba thủ tục SQL](MiniSupermarket.API/Migrations/20261227000000_BaoCao.cs) · [Mã giao dịch](MiniSupermarket.API/Controllers/CheckoutController.cs)
+[Xem ba thủ tục SQL](Gourmet.API/Migrations/20261227000000_BaoCao.cs) · [Mã giao dịch](Gourmet.API/Controllers/CheckoutController.cs)
 
 ## ACID và kiểm thử
 

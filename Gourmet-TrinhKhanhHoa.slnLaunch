@@ -1,0 +1,32 @@
+[
+  {
+    "Name": "Gourmet (HTTP localhost)",
+    "Projects": [
+      {
+        "Path": "Gourmet.API\\Gourmet.API.csproj",
+        "Action": "Start",
+        "DebugTarget": "http"
+      },
+      {
+        "Path": "Gourmet.WinForms\\Gourmet.WinForms.csproj",
+        "Action": "Start",
+        "DebugTarget": "http"
+      }
+    ]
+  },
+  {
+    "Name": "Gourmet (HTTPS)",
+    "Projects": [
+      {
+        "Path": "Gourmet.API\\Gourmet.API.csproj",
+        "Action": "Start",
+        "DebugTarget": "https"
+      },
+      {
+        "Path": "Gourmet.WinForms\\Gourmet.WinForms.csproj",
+        "Action": "Start",
+        "DebugTarget": "https"
+      }
+    ]
+  }
+]
