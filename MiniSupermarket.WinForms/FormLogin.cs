@@ -18,7 +18,7 @@ internal sealed class FormLogin : Form
     public FormLogin()
     {
         SuspendLayout();
-        Text = "Clean House · Đăng nhập";
+        Text = "Gourmet · Đăng nhập";
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
@@ -40,7 +40,7 @@ internal sealed class FormLogin : Form
 
         var title = new Label
         {
-            Text = "Clean House · Đăng nhập",
+            Text = "Gourmet · Đăng nhập",
             Dock = DockStyle.Fill,
             Margin = new Padding(0, 0, 0, 10),
             Padding = new Padding(14, 0, 0, 0),

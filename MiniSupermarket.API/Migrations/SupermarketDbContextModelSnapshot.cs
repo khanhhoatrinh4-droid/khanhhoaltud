@@ -50,62 +50,62 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             CategoryId = 1,
-                            CategoryName = "Rửa chén",
-                            Description = "Nước rửa chén chanh 250 ml, Nước rửa chén quế can 3,8 kg"
+                            CategoryName = "Mì và pasta",
+                            Description = "Mì ramen vị miso Nhật Bản 100 g, Mì spaghetti số 5 Ý 500 g"
                         },
                         new
                         {
                             CategoryId = 2,
-                            CategoryName = "Giặt quần áo",
-                            Description = "Nước giặt cửa trước 3,6 kg, Bột giặt túi 400 g"
+                            CategoryName = "Dầu ăn và giấm",
+                            Description = "Dầu ô liu nguyên chất Tây Ban Nha 500 ml, Giấm balsamic Modena Ý 250 ml"
                         },
                         new
                         {
                             CategoryId = 3,
-                            CategoryName = "Nước xả vải",
-                            Description = "Nước xả hương hoa 350 ml, Nước xả vải túi 1,6 lít"
+                            CategoryName = "Bánh quy",
+                            Description = "Bánh quy bơ Đan Mạch 454 g, Bánh quy lúa mì Anh 250 g"
                         },
                         new
                         {
                             CategoryId = 4,
-                            CategoryName = "Lau sàn",
-                            Description = "Nước lau sàn sả chanh 1,5 lít, Dung dịch lau sàn gỗ 1 lít"
+                            CategoryName = "Sữa và phô mai",
+                            Description = "Sữa tươi nguyên kem Úc 1 lít, Phô mai cheddar New Zealand 200 g"
                         },
                         new
                         {
                             CategoryId = 5,
-                            CategoryName = "Vệ sinh bếp",
-                            Description = "Xịt tẩy dầu mỡ 500 ml, Viên rửa bát hộp 20 viên"
+                            CategoryName = "Gia vị và nước sốt",
+                            Description = "Sốt cà chua basil Ý 350 g, Nước tương Nhật Bản 250 ml"
                         },
                         new
                         {
                             CategoryId = 6,
-                            CategoryName = "Tẩy rửa nhà tắm",
-                            Description = "Gel tẩy bồn cầu 750 ml, Chai tẩy cặn vòi sen 300 ml"
+                            CategoryName = "Đồ hộp",
+                            Description = "Cá ngừ ngâm dầu Thái Lan 185 g, Đào ngâm Hy Lạp 820 g"
                         },
                         new
                         {
                             CategoryId = 7,
-                            CategoryName = "Lau kính",
-                            Description = "Nước lau kính 500 ml, Nước lau kính túi 450 ml"
+                            CategoryName = "Cà phê và trà",
+                            Description = "Cà phê hạt Arabica Colombia 250 g, Trà Earl Grey Anh hộp 25 túi"
                         },
                         new
                         {
                             CategoryId = 8,
-                            CategoryName = "Tẩy trắng",
-                            Description = "Nước tẩy trắng Javel 1 lít, Bột tẩy oxy hộp 400 g"
+                            CategoryName = "Hạt dinh dưỡng",
+                            Description = "Hạnh nhân rang Mỹ 200 g, Hạt mắc ca Úc 150 g"
                         },
                         new
                         {
                             CategoryId = 9,
-                            CategoryName = "Rửa tay",
-                            Description = "Nước rửa tay trà xanh 500 ml, Nước rửa tay túi 400 ml"
+                            CategoryName = "Sô cô la",
+                            Description = "Sô cô la đen 70% Bỉ 100 g, Sô cô la sữa Thụy Sĩ 100 g"
                         },
                         new
                         {
                             CategoryId = 10,
-                            CategoryName = "Dụng cụ vệ sinh",
-                            Description = "Miếng rửa chén 2 lớp bộ 3, Khăn lau đa năng 30 × 30 cm"
+                            CategoryName = "Nước trái cây",
+                            Description = "Nước ép táo New Zealand 1 lít, Nước ép nho đỏ Tây Ban Nha 1 lít"
                         });
                 });
 
@@ -175,7 +175,7 @@ namespace MiniSupermarket.API.Migrations
                             CustomerName = "Lê Văn C",
                             MembershipRank = "Chuẩn",
                             PhoneNumber = "0983344556",
-                            RewardPoints = 10
+                            RewardPoints = 65
                         },
                         new
                         {
@@ -211,7 +211,7 @@ namespace MiniSupermarket.API.Migrations
                             CustomerName = "Hoàng Quốc Bảo",
                             MembershipRank = "Chuẩn",
                             PhoneNumber = "0944789012",
-                            RewardPoints = 15
+                            RewardPoints = 21
                         },
                         new
                         {
@@ -247,7 +247,7 @@ namespace MiniSupermarket.API.Migrations
                             CustomerName = "Trương Đình Trọng",
                             MembershipRank = "Chuẩn",
                             PhoneNumber = "0982123456",
-                            RewardPoints = 30
+                            RewardPoints = 52
                         },
                         new
                         {
@@ -283,7 +283,7 @@ namespace MiniSupermarket.API.Migrations
                             CustomerName = "Dương Gia Huy",
                             MembershipRank = "Chuẩn",
                             PhoneNumber = "0977567890",
-                            RewardPoints = 4
+                            RewardPoints = 31
                         });
                 });
 
@@ -338,9 +338,9 @@ namespace MiniSupermarket.API.Migrations
                             CashierUsername = "cashier01",
                             CreatedDate = new DateTime(2026, 10, 1, 8, 30, 0, 0, DateTimeKind.Unspecified),
                             CustomerId = 1,
-                            FinalAmount = 57000m,
+                            FinalAmount = 203000m,
                             OrderCode = "HD20261001-001",
-                            RewardPoints = 5,
+                            RewardPoints = 20,
                             TotalItems = 3
                         },
                         new
@@ -349,9 +349,9 @@ namespace MiniSupermarket.API.Migrations
                             CashierUsername = "cashier01",
                             CreatedDate = new DateTime(2026, 10, 1, 9, 15, 0, 0, DateTimeKind.Unspecified),
                             CustomerId = 2,
-                            FinalAmount = 145000m,
+                            FinalAmount = 324000m,
                             OrderCode = "HD20261001-002",
-                            RewardPoints = 14,
+                            RewardPoints = 32,
                             TotalItems = 2
                         },
                         new
@@ -360,9 +360,9 @@ namespace MiniSupermarket.API.Migrations
                             CashierUsername = "cashier02",
                             CreatedDate = new DateTime(2026, 10, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
                             CustomerId = 3,
-                            FinalAmount = 95000m,
+                            FinalAmount = 650000m,
                             OrderCode = "HD20261001-003",
-                            RewardPoints = 9,
+                            RewardPoints = 65,
                             TotalItems = 10
                         },
                         new
@@ -371,9 +371,9 @@ namespace MiniSupermarket.API.Migrations
                             CashierUsername = "cashier02",
                             CreatedDate = new DateTime(2026, 10, 2, 8, 45, 0, 0, DateTimeKind.Unspecified),
                             CustomerId = 4,
-                            FinalAmount = 138000m,
+                            FinalAmount = 356000m,
                             OrderCode = "HD20261002-001",
-                            RewardPoints = 13,
+                            RewardPoints = 35,
                             TotalItems = 4
                         },
                         new
@@ -382,9 +382,9 @@ namespace MiniSupermarket.API.Migrations
                             CashierUsername = "cashier03",
                             CreatedDate = new DateTime(2026, 10, 2, 11, 20, 0, 0, DateTimeKind.Unspecified),
                             CustomerId = 5,
-                            FinalAmount = 69000m,
+                            FinalAmount = 178000m,
                             OrderCode = "HD20261002-002",
-                            RewardPoints = 6,
+                            RewardPoints = 17,
                             TotalItems = 2
                         },
                         new
@@ -393,9 +393,9 @@ namespace MiniSupermarket.API.Migrations
                             CashierUsername = "cashier03",
                             CreatedDate = new DateTime(2026, 10, 3, 14, 10, 0, 0, DateTimeKind.Unspecified),
                             CustomerId = 6,
-                            FinalAmount = 54000m,
+                            FinalAmount = 48000m,
                             OrderCode = "HD20261003-001",
-                            RewardPoints = 5,
+                            RewardPoints = 4,
                             TotalItems = 1
                         },
                         new
@@ -404,9 +404,9 @@ namespace MiniSupermarket.API.Migrations
                             CashierUsername = "cashier04",
                             CreatedDate = new DateTime(2026, 10, 3, 16, 40, 0, 0, DateTimeKind.Unspecified),
                             CustomerId = 7,
-                            FinalAmount = 90000m,
+                            FinalAmount = 210000m,
                             OrderCode = "HD20261003-002",
-                            RewardPoints = 9,
+                            RewardPoints = 21,
                             TotalItems = 5
                         },
                         new
@@ -415,9 +415,9 @@ namespace MiniSupermarket.API.Migrations
                             CashierUsername = "cashier04",
                             CreatedDate = new DateTime(2026, 10, 4, 9, 5, 0, 0, DateTimeKind.Unspecified),
                             CustomerId = 8,
-                            FinalAmount = 170000m,
+                            FinalAmount = 224000m,
                             OrderCode = "HD20261004-001",
-                            RewardPoints = 17,
+                            RewardPoints = 22,
                             TotalItems = 2
                         },
                         new
@@ -426,9 +426,9 @@ namespace MiniSupermarket.API.Migrations
                             CashierUsername = "cashier05",
                             CreatedDate = new DateTime(2026, 10, 4, 13, 30, 0, 0, DateTimeKind.Unspecified),
                             CustomerId = 9,
-                            FinalAmount = 138000m,
+                            FinalAmount = 639000m,
                             OrderCode = "HD20261004-002",
-                            RewardPoints = 13,
+                            RewardPoints = 63,
                             TotalItems = 4
                         },
                         new
@@ -437,9 +437,9 @@ namespace MiniSupermarket.API.Migrations
                             CashierUsername = "cashier05",
                             CreatedDate = new DateTime(2026, 10, 5, 10, 50, 0, 0, DateTimeKind.Unspecified),
                             CustomerId = 10,
-                            FinalAmount = 156000m,
+                            FinalAmount = 434000m,
                             OrderCode = "HD20261005-001",
-                            RewardPoints = 15,
+                            RewardPoints = 43,
                             TotalItems = 4
                         },
                         new
@@ -448,9 +448,9 @@ namespace MiniSupermarket.API.Migrations
                             CashierUsername = "cashier02",
                             CreatedDate = new DateTime(2026, 10, 5, 17, 15, 0, 0, DateTimeKind.Unspecified),
                             CustomerId = 11,
-                            FinalAmount = 76000m,
+                            FinalAmount = 520000m,
                             OrderCode = "HD20261005-002",
-                            RewardPoints = 7,
+                            RewardPoints = 52,
                             TotalItems = 8
                         },
                         new
@@ -459,9 +459,9 @@ namespace MiniSupermarket.API.Migrations
                             CashierUsername = "cashier02",
                             CreatedDate = new DateTime(2026, 10, 6, 8, 20, 0, 0, DateTimeKind.Unspecified),
                             CustomerId = 12,
-                            FinalAmount = 108000m,
+                            FinalAmount = 96000m,
                             OrderCode = "HD20261006-001",
-                            RewardPoints = 10,
+                            RewardPoints = 9,
                             TotalItems = 2
                         },
                         new
@@ -470,9 +470,9 @@ namespace MiniSupermarket.API.Migrations
                             CashierUsername = "cashier02",
                             CreatedDate = new DateTime(2026, 10, 6, 15, 0, 0, 0, DateTimeKind.Unspecified),
                             CustomerId = 13,
-                            FinalAmount = 78000m,
+                            FinalAmount = 285000m,
                             OrderCode = "HD20261006-002",
-                            RewardPoints = 7,
+                            RewardPoints = 28,
                             TotalItems = 3
                         },
                         new
@@ -481,9 +481,9 @@ namespace MiniSupermarket.API.Migrations
                             CashierUsername = "cashier02",
                             CreatedDate = new DateTime(2026, 10, 7, 12, 10, 0, 0, DateTimeKind.Unspecified),
                             CustomerId = 14,
-                            FinalAmount = 125000m,
+                            FinalAmount = 99000m,
                             OrderCode = "HD20261007-001",
-                            RewardPoints = 12,
+                            RewardPoints = 9,
                             TotalItems = 1
                         },
                         new
@@ -492,9 +492,9 @@ namespace MiniSupermarket.API.Migrations
                             CashierUsername = "cashier01",
                             CreatedDate = new DateTime(2026, 10, 7, 18, 45, 0, 0, DateTimeKind.Unspecified),
                             CustomerId = 15,
-                            FinalAmount = 40000m,
+                            FinalAmount = 316000m,
                             OrderCode = "HD20261007-002",
-                            RewardPoints = 4,
+                            RewardPoints = 31,
                             TotalItems = 4
                         });
                 });
@@ -534,209 +534,209 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             OrderDetailId = 1,
-                            LineTotal = 10000m,
+                            LineTotal = 79000m,
                             OrderId = 1,
                             ProductId = 5,
                             Quantity = 1,
-                            UnitPrice = 10000m
+                            UnitPrice = 79000m
                         },
                         new
                         {
                             OrderDetailId = 2,
-                            LineTotal = 12500m,
+                            LineTotal = 35000m,
                             OrderId = 1,
                             ProductId = 1,
                             Quantity = 1,
-                            UnitPrice = 12500m
+                            UnitPrice = 35000m
                         },
                         new
                         {
                             OrderDetailId = 3,
-                            LineTotal = 34500m,
+                            LineTotal = 89000m,
                             OrderId = 1,
                             ProductId = 9,
                             Quantity = 1,
-                            UnitPrice = 34500m
+                            UnitPrice = 89000m
                         },
                         new
                         {
                             OrderDetailId = 4,
-                            LineTotal = 135000m,
+                            LineTotal = 245000m,
                             OrderId = 2,
                             ProductId = 2,
                             Quantity = 1,
-                            UnitPrice = 135000m
+                            UnitPrice = 245000m
                         },
                         new
                         {
                             OrderDetailId = 5,
-                            LineTotal = 10000m,
+                            LineTotal = 79000m,
                             OrderId = 2,
                             ProductId = 5,
                             Quantity = 1,
-                            UnitPrice = 10000m
+                            UnitPrice = 79000m
                         },
                         new
                         {
                             OrderDetailId = 6,
-                            LineTotal = 95000m,
+                            LineTotal = 650000m,
                             OrderId = 3,
                             ProductId = 13,
                             Quantity = 10,
-                            UnitPrice = 9500m
+                            UnitPrice = 65000m
                         },
                         new
                         {
                             OrderDetailId = 7,
-                            LineTotal = 138000m,
+                            LineTotal = 356000m,
                             OrderId = 4,
                             ProductId = 9,
                             Quantity = 4,
-                            UnitPrice = 34500m
+                            UnitPrice = 89000m
                         },
                         new
                         {
                             OrderDetailId = 8,
-                            LineTotal = 34500m,
+                            LineTotal = 89000m,
                             OrderId = 5,
                             ProductId = 9,
                             Quantity = 1,
-                            UnitPrice = 34500m
+                            UnitPrice = 89000m
                         },
                         new
                         {
                             OrderDetailId = 9,
-                            LineTotal = 34500m,
+                            LineTotal = 89000m,
                             OrderId = 5,
                             ProductId = 9,
                             Quantity = 1,
-                            UnitPrice = 34500m
+                            UnitPrice = 89000m
                         },
                         new
                         {
                             OrderDetailId = 10,
-                            LineTotal = 54000m,
+                            LineTotal = 48000m,
                             OrderId = 6,
                             ProductId = 4,
                             Quantity = 1,
-                            UnitPrice = 54000m
+                            UnitPrice = 48000m
                         },
                         new
                         {
                             OrderDetailId = 11,
-                            LineTotal = 90000m,
+                            LineTotal = 210000m,
                             OrderId = 7,
                             ProductId = 6,
                             Quantity = 5,
-                            UnitPrice = 18000m
+                            UnitPrice = 42000m
                         },
                         new
                         {
                             OrderDetailId = 12,
-                            LineTotal = 125000m,
+                            LineTotal = 99000m,
                             OrderId = 8,
                             ProductId = 16,
                             Quantity = 1,
-                            UnitPrice = 125000m
+                            UnitPrice = 99000m
                         },
                         new
                         {
                             OrderDetailId = 13,
-                            LineTotal = 45000m,
+                            LineTotal = 125000m,
                             OrderId = 8,
                             ProductId = 17,
-                            Quantity = 1,
-                            UnitPrice = 45000m
-                        },
-                        new
-                        {
-                            OrderDetailId = 14,
-                            LineTotal = 50000m,
-                            OrderId = 9,
-                            ProductId = 3,
-                            Quantity = 2,
-                            UnitPrice = 25000m
-                        },
-                        new
-                        {
-                            OrderDetailId = 15,
-                            LineTotal = 49000m,
-                            OrderId = 9,
-                            ProductId = 7,
-                            Quantity = 1,
-                            UnitPrice = 49000m
-                        },
-                        new
-                        {
-                            OrderDetailId = 16,
-                            LineTotal = 108000m,
-                            OrderId = 10,
-                            ProductId = 4,
-                            Quantity = 2,
-                            UnitPrice = 54000m
-                        },
-                        new
-                        {
-                            OrderDetailId = 17,
-                            LineTotal = 48000m,
-                            OrderId = 10,
-                            ProductId = 18,
-                            Quantity = 2,
-                            UnitPrice = 24000m
-                        },
-                        new
-                        {
-                            OrderDetailId = 18,
-                            LineTotal = 125000m,
-                            OrderId = 14,
-                            ProductId = 16,
                             Quantity = 1,
                             UnitPrice = 125000m
                         },
                         new
                         {
+                            OrderDetailId = 14,
+                            LineTotal = 290000m,
+                            OrderId = 9,
+                            ProductId = 3,
+                            Quantity = 2,
+                            UnitPrice = 145000m
+                        },
+                        new
+                        {
+                            OrderDetailId = 15,
+                            LineTotal = 210000m,
+                            OrderId = 9,
+                            ProductId = 7,
+                            Quantity = 1,
+                            UnitPrice = 210000m
+                        },
+                        new
+                        {
+                            OrderDetailId = 16,
+                            LineTotal = 96000m,
+                            OrderId = 10,
+                            ProductId = 4,
+                            Quantity = 2,
+                            UnitPrice = 48000m
+                        },
+                        new
+                        {
+                            OrderDetailId = 17,
+                            LineTotal = 338000m,
+                            OrderId = 10,
+                            ProductId = 18,
+                            Quantity = 2,
+                            UnitPrice = 169000m
+                        },
+                        new
+                        {
+                            OrderDetailId = 18,
+                            LineTotal = 99000m,
+                            OrderId = 14,
+                            ProductId = 16,
+                            Quantity = 1,
+                            UnitPrice = 99000m
+                        },
+                        new
+                        {
                             OrderDetailId = 19,
-                            LineTotal = 39000m,
+                            LineTotal = 139000m,
                             OrderId = 9,
                             ProductId = 8,
                             Quantity = 1,
-                            UnitPrice = 39000m
+                            UnitPrice = 139000m
                         },
                         new
                         {
                             OrderDetailId = 20,
-                            LineTotal = 76000m,
+                            LineTotal = 520000m,
                             OrderId = 11,
                             ProductId = 13,
                             Quantity = 8,
-                            UnitPrice = 9500m
+                            UnitPrice = 65000m
                         },
                         new
                         {
                             OrderDetailId = 21,
-                            LineTotal = 108000m,
+                            LineTotal = 96000m,
                             OrderId = 12,
                             ProductId = 4,
                             Quantity = 2,
-                            UnitPrice = 54000m
+                            UnitPrice = 48000m
                         },
                         new
                         {
                             OrderDetailId = 22,
-                            LineTotal = 78000m,
+                            LineTotal = 285000m,
                             OrderId = 13,
                             ProductId = 10,
                             Quantity = 3,
-                            UnitPrice = 26000m
+                            UnitPrice = 95000m
                         },
                         new
                         {
                             OrderDetailId = 23,
-                            LineTotal = 40000m,
+                            LineTotal = 316000m,
                             OrderId = 15,
                             ProductId = 5,
                             Quantity = 4,
-                            UnitPrice = 10000m
+                            UnitPrice = 79000m
                         });
                 });
 
@@ -782,8 +782,8 @@ namespace MiniSupermarket.API.Migrations
                             ProductId = 1,
                             Barcode = "893456789001",
                             CategoryId = 1,
-                            Price = 12500m,
-                            ProductName = "Nước rửa chén chanh 250 ml",
+                            Price = 35000m,
+                            ProductName = "Mì ramen vị miso Nhật Bản 100 g",
                             StockQuantity = 150
                         },
                         new
@@ -791,8 +791,8 @@ namespace MiniSupermarket.API.Migrations
                             ProductId = 2,
                             Barcode = "893456789002",
                             CategoryId = 2,
-                            Price = 135000m,
-                            ProductName = "Nước giặt cửa trước 3,6 kg",
+                            Price = 245000m,
+                            ProductName = "Dầu ô liu nguyên chất Tây Ban Nha 500 ml",
                             StockQuantity = 40
                         },
                         new
@@ -800,8 +800,8 @@ namespace MiniSupermarket.API.Migrations
                             ProductId = 3,
                             Barcode = "893456789003",
                             CategoryId = 3,
-                            Price = 25000m,
-                            ProductName = "Nước xả hương hoa 350 ml",
+                            Price = 145000m,
+                            ProductName = "Bánh quy bơ Đan Mạch 454 g",
                             StockQuantity = 62
                         },
                         new
@@ -809,152 +809,152 @@ namespace MiniSupermarket.API.Migrations
                             ProductId = 4,
                             Barcode = "893456789004",
                             CategoryId = 4,
-                            Price = 54000m,
-                            ProductName = "Nước lau sàn sả chanh 1,5 lít",
+                            Price = 48000m,
+                            ProductName = "Sữa tươi nguyên kem Úc 1 lít",
                             StockQuantity = 35
                         },
                         new
                         {
                             ProductId = 5,
                             Barcode = "893456789005",
-                            CategoryId = 10,
-                            Price = 10000m,
-                            ProductName = "Miếng rửa chén 2 lớp bộ 3",
+                            CategoryId = 5,
+                            Price = 79000m,
+                            ProductName = "Sốt cà chua basil Ý 350 g",
                             StockQuantity = 110
                         },
                         new
                         {
                             ProductId = 6,
                             Barcode = "893456789006",
-                            CategoryId = 2,
-                            Price = 18000m,
-                            ProductName = "Bột giặt túi 400 g",
+                            CategoryId = 6,
+                            Price = 42000m,
+                            ProductName = "Cá ngừ ngâm dầu Thái Lan 185 g",
                             StockQuantity = 84
                         },
                         new
                         {
                             ProductId = 7,
                             Barcode = "893456789007",
-                            CategoryId = 5,
-                            Price = 49000m,
-                            ProductName = "Xịt tẩy dầu mỡ 500 ml",
+                            CategoryId = 7,
+                            Price = 210000m,
+                            ProductName = "Cà phê hạt Arabica Colombia 250 g",
                             StockQuantity = 25
                         },
                         new
                         {
                             ProductId = 8,
                             Barcode = "893456789008",
-                            CategoryId = 6,
-                            Price = 39000m,
-                            ProductName = "Gel tẩy bồn cầu 750 ml",
+                            CategoryId = 8,
+                            Price = 139000m,
+                            ProductName = "Hạnh nhân rang Mỹ 200 g",
                             StockQuantity = 72
                         },
                         new
                         {
                             ProductId = 9,
                             Barcode = "893456789009",
-                            CategoryId = 7,
-                            Price = 34500m,
-                            ProductName = "Nước lau kính 500 ml",
+                            CategoryId = 9,
+                            Price = 89000m,
+                            ProductName = "Sô cô la đen 70% Bỉ 100 g",
                             StockQuantity = 56
                         },
                         new
                         {
                             ProductId = 10,
                             Barcode = "893456789010",
-                            CategoryId = 8,
-                            Price = 26000m,
-                            ProductName = "Nước tẩy trắng Javel 1 lít",
+                            CategoryId = 10,
+                            Price = 95000m,
+                            ProductName = "Nước ép táo New Zealand 1 lít",
                             StockQuantity = 45
                         },
                         new
                         {
                             ProductId = 11,
                             Barcode = "893456789011",
-                            CategoryId = 9,
-                            Price = 42000m,
-                            ProductName = "Nước rửa tay trà xanh 500 ml",
+                            CategoryId = 1,
+                            Price = 59000m,
+                            ProductName = "Mì spaghetti số 5 Ý 500 g",
                             StockQuantity = 38
                         },
                         new
                         {
                             ProductId = 12,
                             Barcode = "893456789012",
-                            CategoryId = 1,
-                            Price = 105000m,
-                            ProductName = "Nước rửa chén quế can 3,8 kg",
+                            CategoryId = 2,
+                            Price = 129000m,
+                            ProductName = "Giấm balsamic Modena Ý 250 ml",
                             StockQuantity = 28
                         },
                         new
                         {
                             ProductId = 13,
                             Barcode = "893456789013",
-                            CategoryId = 10,
-                            Price = 9500m,
-                            ProductName = "Khăn lau đa năng 30 × 30 cm",
+                            CategoryId = 3,
+                            Price = 65000m,
+                            ProductName = "Bánh quy lúa mì Anh 250 g",
                             StockQuantity = 120
                         },
                         new
                         {
                             ProductId = 14,
                             Barcode = "893456789014",
-                            CategoryId = 3,
-                            Price = 89000m,
-                            ProductName = "Nước xả vải túi 1,6 lít",
+                            CategoryId = 4,
+                            Price = 115000m,
+                            ProductName = "Phô mai cheddar New Zealand 200 g",
                             StockQuantity = 52
                         },
                         new
                         {
                             ProductId = 15,
                             Barcode = "893456789015",
-                            CategoryId = 4,
-                            Price = 68000m,
-                            ProductName = "Dung dịch lau sàn gỗ 1 lít",
+                            CategoryId = 5,
+                            Price = 72000m,
+                            ProductName = "Nước tương Nhật Bản 250 ml",
                             StockQuantity = 48
                         },
                         new
                         {
                             ProductId = 16,
                             Barcode = "893456789016",
-                            CategoryId = 5,
-                            Price = 125000m,
-                            ProductName = "Viên rửa bát hộp 20 viên",
+                            CategoryId = 6,
+                            Price = 99000m,
+                            ProductName = "Đào ngâm Hy Lạp 820 g",
                             StockQuantity = 30
                         },
                         new
                         {
                             ProductId = 17,
                             Barcode = "893456789017",
-                            CategoryId = 6,
-                            Price = 45000m,
-                            ProductName = "Chai tẩy cặn vòi sen 300 ml",
+                            CategoryId = 7,
+                            Price = 125000m,
+                            ProductName = "Trà Earl Grey Anh hộp 25 túi",
                             StockQuantity = 96
                         },
                         new
                         {
                             ProductId = 18,
                             Barcode = "893456789018",
-                            CategoryId = 7,
-                            Price = 24000m,
-                            ProductName = "Nước lau kính túi 450 ml",
+                            CategoryId = 8,
+                            Price = 169000m,
+                            ProductName = "Hạt mắc ca Úc 150 g",
                             StockQuantity = 50
                         },
                         new
                         {
                             ProductId = 19,
                             Barcode = "893456789019",
-                            CategoryId = 8,
-                            Price = 59000m,
-                            ProductName = "Bột tẩy oxy hộp 400 g",
+                            CategoryId = 9,
+                            Price = 85000m,
+                            ProductName = "Sô cô la sữa Thụy Sĩ 100 g",
                             StockQuantity = 56
                         },
                         new
                         {
                             ProductId = 20,
                             Barcode = "893456789020",
-                            CategoryId = 9,
-                            Price = 32000m,
-                            ProductName = "Nước rửa tay túi 400 ml",
+                            CategoryId = 10,
+                            Price = 105000m,
+                            ProductName = "Nước ép nho đỏ Tây Ban Nha 1 lít",
                             StockQuantity = 42
                         });
                 });

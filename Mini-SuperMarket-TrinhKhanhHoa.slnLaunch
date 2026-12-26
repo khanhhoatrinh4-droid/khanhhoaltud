@@ -1,6 +1,6 @@
 [
   {
-    "Name": "Sieu thi mini (HTTP localhost)",
+    "Name": "Gourmet (HTTP localhost)",
     "Projects": [
       {
         "Path": "MiniSupermarket.API\\MiniSupermarket.API.csproj",
@@ -15,7 +15,7 @@
     ]
   },
   {
-    "Name": "Sieu thi mini (HTTPS)",
+    "Name": "Gourmet (HTTPS)",
     "Projects": [
       {
         "Path": "MiniSupermarket.API\\MiniSupermarket.API.csproj",
