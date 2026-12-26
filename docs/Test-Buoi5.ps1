@@ -52,6 +52,14 @@ try {
     $db.Open()
     $admin = Get-Login admin01
     $cashier = Get-Login cashier01
+    $warehouse = Get-Login ware01
+    $null = Invoke-Route invoices GET $null 403 $warehouse
+    $history = Invoke-Route invoices
+    $mine = Invoke-Route invoices GET $null 200 $cashier
+    Confirm-Test ($history.total -eq 15 -and $mine.total -gt 0 -and $mine.total -lt 15 -and
+        !($mine.rows | Where-Object CashierUsername -ne cashier01)) 'Phân quyền lịch sử hóa đơn'
+    $catalog = Invoke-Route 'products?keyword=1' GET $null 200 $cashier
+    Confirm-Test ($catalog[0].productId -eq 1 -and $catalog[0].barcode -eq '893456789001') 'Tra mã SP tại quầy'
     $initial = Get-State
     Confirm-Test ($initial -eq '15/23/150/110/150') "Dữ liệu gốc $initial"
     $cmd = $db.CreateCommand()
@@ -83,10 +91,21 @@ try {
     $good = '{"cashierUsername":"cashier01","customerId":1,"items":[{"productId":1,"quantity":2,"unitPrice":35000},{"productId":5,"quantity":3,"unitPrice":79000}]}'
     $order = Invoke-Route checkout POST $good 200 $cashier
     Confirm-Test ($order.finalAmount -eq 307000 -and (Get-State) -eq '16/25/148/107/180') 'Thanh toán, chi tiết, tồn và điểm'
+    $invoicePath = "invoices?keyword=$($order.orderCode)"
+    $invoice = Invoke-Route $invoicePath GET $null 200 $cashier
+    $items = $invoice.rows[0].items
+    Confirm-Test ($invoice.total -eq 1 -and $items.Count -eq 2 -and $items[0].productId -eq 1 -and
+        $items[0].barcode -eq '893456789001' -and $items[0].unitPrice -eq 35000 -and
+        ($items.lineTotal | Measure-Object -Sum).Sum -eq 307000) 'Chi tiết hóa đơn và mã sản phẩm'
+    $byBarcode = Invoke-Route 'invoices?keyword=893456789005'
+    Confirm-Test ($byBarcode.rows.orderId -contains $order.orderId) 'Tra hóa đơn theo mã vạch'
+    $other = Invoke-Route $invoicePath GET $null 200 (Get-Login cashier02)
+    Confirm-Test ($other.total -eq 0) 'Thu ngân khác không xem được đơn qua mã'
     $cancel = "checkout/cancel/$($order.orderId)"
     $null = Invoke-Route $cancel DELETE $null 403 $cashier
     $null = Invoke-Route $cancel DELETE
     $null = Invoke-Route $cancel DELETE $null 400
+    Confirm-Test ((Invoke-Route $invoicePath).total -eq 0) 'Không hiển thị hóa đơn đã hủy'
     Confirm-Test ((Get-State) -eq $initial) 'Hoàn kho và điểm đúng một lần'
     $client = [Net.Http.HttpClient]::new()
     $tasks = foreach ($user in $cashier,(Get-Login cashier02)) {

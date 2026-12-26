@@ -55,6 +55,12 @@ Tổng 307.000 đồng, 5 sản phẩm, cộng 30 điểm. Có thể bỏ `custo
 
 Để thử rollback, đổi dòng thứ hai thành `{"productId":2,"quantity":999}`. API trả 400, sản phẩm 1 giữ nguyên tồn, không thêm đơn, chi tiết hay điểm.
 
+## Xem hóa đơn và tra mã sản phẩm
+
+- Tại **Bán hàng (POS)**, nhấn **F2** để tra mã SP, mã vạch, tên hàng, giá và tồn. Chọn một dòng rồi nhấn Enter hoặc nhấp đúp để thêm vào giỏ. Nhấn Esc để quay lại.
+- Trong **Xem hóa đơn**, chọn một đơn ở bảng trên để xem mã SP, mã vạch, tên, số lượng, đơn giá lúc bán và thành tiền ở bảng dưới. Tìm theo mã hóa đơn, tên khách, thu ngân, tên sản phẩm hoặc mã vạch. Bấm **Tải lại** để bỏ bộ lọc.
+- Admin xem toàn bộ đơn, thu ngân xem đơn do mình lập. Đơn đã hủy được xóa theo quy trình hoàn kho. API `GET /api/invoices?keyword=893456789001&page=1` trả tối đa 20 hóa đơn mỗi trang. Tên và mã vạch lấy từ danh mục hiện tại.
+
 ## Bài tập và báo cáo
 
 Chạy `dotnet run --project Gourmet.Lab05.AdoNet` sau khi tạo CSDL. Chọn 1 để đếm hàng bằng ExecuteScalar, 2 để đặt lại tồn thực bằng ExecuteNonQuery, 3 để đọc từng dòng bằng SqlDataReader, 4 để trừ thử 5 đơn vị rồi gây lỗi và rollback. Bài 2 ghi dữ liệu thật trong CSDL thực hành.
