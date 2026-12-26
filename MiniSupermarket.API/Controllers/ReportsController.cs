@@ -9,7 +9,7 @@ namespace MiniSupermarket.API.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [Authorize(Roles = "Admin")]
-public sealed class ReportsController(SupermarketDbContext db) : ControllerBase
+public sealed partial class ReportsController(SupermarketDbContext db) : ControllerBase
 {
     [HttpGet("quick")]
     public async Task<IActionResult> Quick([FromQuery] DateOnly date)
