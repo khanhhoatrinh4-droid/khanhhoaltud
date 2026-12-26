@@ -169,14 +169,16 @@ internal abstract class ManagementForm : Form
         fields.Controls.Add(control, 1, row);
     }
 
-    protected void AddColumn(string property, string label, float width)
+    protected void AddColumn(string property, string label, float width, bool wrap = false)
     {
+        if (wrap) grid.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.DisplayedCells;
         grid.Columns.Add(new DataGridViewTextBoxColumn
         {
             Name = property,
             DataPropertyName = property,
             HeaderText = label,
             FillWeight = width,
+            DefaultCellStyle = { WrapMode = wrap ? DataGridViewTriState.True : DataGridViewTriState.NotSet },
             SortMode = DataGridViewColumnSortMode.NotSortable
         });
     }

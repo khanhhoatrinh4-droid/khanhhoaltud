@@ -8,7 +8,7 @@ internal sealed class FormCustomerManagement : ManagementForm
     private readonly TextBox txtCustomerId = new() { Name = "txtCustomerId", ReadOnly = true, TabStop = false };
     private readonly TextBox txtCustomerName = new() { Name = "txtCustomerName" };
     private readonly TextBox txtPhoneNumber = new() { Name = "txtPhoneNumber" };
-    private readonly TextBox txtAddress = new() { Name = "txtAddress" };
+    private readonly TextBox txtAddress = new() { Name = "txtAddress", Multiline = true, ScrollBars = ScrollBars.Vertical, PlaceholderText = "Số nhà, đường, phường, tỉnh/thành phố" };
     private readonly TextBox txtRewardPoints = new() { Name = "txtRewardPoints", Text = "0" };
     private readonly ComboBox cboMembershipRank = new() { Name = "cboMembershipRank", DropDownStyle = ComboBoxStyle.DropDownList };
 
@@ -18,7 +18,7 @@ internal sealed class FormCustomerManagement : ManagementForm
         AddColumn(nameof(CustomerDto.CustomerId), "Mã", 7);
         AddColumn(nameof(CustomerDto.CustomerName), "Họ và tên", 24);
         AddColumn(nameof(CustomerDto.PhoneNumber), "Điện thoại", 17);
-        AddColumn(nameof(CustomerDto.Address), "Địa chỉ", 28);
+        AddColumn(nameof(CustomerDto.Address), "Địa chỉ", 36, wrap: true);
         AddColumn(nameof(CustomerDto.RewardPoints), "Điểm", 9);
         AddColumn(nameof(CustomerDto.MembershipRank), "Hạng", 15);
 
@@ -27,7 +27,7 @@ internal sealed class FormCustomerManagement : ManagementForm
         AddField("Mã khách", txtCustomerId, 36);
         AddField("Họ và tên", txtCustomerName, 36);
         AddField("Điện thoại", txtPhoneNumber, 36);
-        AddField("Địa chỉ", txtAddress, 36);
+        AddField("Địa chỉ", txtAddress, 88);
         AddField("Điểm tích lũy", txtRewardPoints, 36);
         AddField("Hạng thẻ", cboMembershipRank, 36);
     }
