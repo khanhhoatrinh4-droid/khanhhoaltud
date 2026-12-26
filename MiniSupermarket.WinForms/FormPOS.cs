@@ -171,7 +171,7 @@ internal sealed class FormPOS : WorkspaceForm
         try
         {
             int? customerId = await FindCustomerAsync();
-            await ApiClient.CreateAsync("orders/checkout", new { customerId, cashReceived = cash, items = cart });
+            await ApiClient.CreateAsync("checkout", new { customerId, cashReceived = cash, items = cart });
             if (IsDisposed) return;
             string receipt = $"Đã thanh toán {Total:N0} ₫. Trả khách {cash - Total:N0} ₫.";
             ClearCart();
