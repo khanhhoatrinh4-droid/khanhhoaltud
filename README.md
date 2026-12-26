@@ -57,6 +57,7 @@ Tổng 307.000 đồng, 5 sản phẩm, cộng 30 điểm. Có thể bỏ `custo
 
 ## Xem hóa đơn và tra mã sản phẩm
 
+- Thu ngân chọn **Xem sản phẩm** trên thanh bên để đối chiếu mã SP, mã vạch, tên hàng, giá và tồn kho. Nhấn **Tải lại** để cập nhật dữ liệu hoặc **Esc** để trở lại hóa đơn hay giỏ hàng đang mở. Thu ngân không có quyền thêm, sửa, xóa sản phẩm.
 - Tại **Bán hàng (POS)**, nhấn **F2** để tra mã SP, mã vạch, tên hàng, giá và tồn. Chọn một dòng rồi nhấn Enter hoặc nhấp đúp để thêm vào giỏ. Nhấn Esc để quay lại.
 - Trong **Xem hóa đơn**, chọn một đơn ở bảng trên để xem mã SP, mã vạch, tên, số lượng, đơn giá lúc bán và thành tiền ở bảng dưới. Tìm theo mã hóa đơn, tên khách, thu ngân, tên sản phẩm hoặc mã vạch. Bấm **Tải lại** để bỏ bộ lọc.
 - Admin xem toàn bộ đơn, thu ngân xem đơn do mình lập. Đơn đã hủy được xóa theo quy trình hoàn kho. API `GET /api/invoices?keyword=893456789001&page=1` trả tối đa 20 hóa đơn mỗi trang. Tên và mã vạch lấy từ danh mục hiện tại.

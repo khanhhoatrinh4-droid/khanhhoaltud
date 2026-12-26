@@ -60,6 +60,13 @@ try {
         !($mine.rows | Where-Object CashierUsername -ne cashier01)) 'Phân quyền lịch sử hóa đơn'
     $catalog = Invoke-Route 'products?keyword=1' GET $null 200 $cashier
     Confirm-Test ($catalog[0].productId -eq 1 -and $catalog[0].barcode -eq '893456789001') 'Tra mã SP tại quầy'
+    $list = Invoke-Route products GET $null 200 $cashier
+    Confirm-Test ($list.Count -eq 20) 'Thu ngân xem được danh sách sản phẩm'
+    $sample = $catalog[0] | ConvertTo-Json
+    $null = Invoke-Route products POST $sample 403 $cashier
+    $null = Invoke-Route products/1 PUT $sample 403 $cashier
+    $null = Invoke-Route products/1 DELETE $null 403 $cashier
+    Write-Host 'OK  API chặn thu ngân thêm, sửa và xóa sản phẩm'
     $initial = Get-State
     Confirm-Test ($initial -eq '15/23/150/110/150') "Dữ liệu gốc $initial"
     $cmd = $db.CreateCommand()

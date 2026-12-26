@@ -51,6 +51,17 @@ internal sealed class FormMainShell : Form
         var products = AddMenu("btnProduct", "📦   Quản lý sản phẩm", () => new FormProductManagement(), "Warehouse");
         var categories = AddMenu("btnCategory", "📁   Quản lý danh mục", () => new FormCategoryManagement(), "Warehouse");
         AddMenu("btnInvoices", "🧾   Xem hóa đơn", () => new FormInvoices(), "Cashier");
+        if (SessionManager.CurrentRole == "Cashier")
+        {
+            var viewProducts = SidebarButton("btnViewProducts", "📦   Xem sản phẩm");
+            viewProducts.Click += (_, _) =>
+            {
+                // Giữ nguyên giỏ hàng hoặc hóa đơn đang đối chiếu khi đóng cửa sổ tra cứu.
+                if (SessionManager.CurrentRole != "Cashier" || activeForm is WorkspaceForm { Busy: true }) return;
+                using var catalog = new FormProductLookup();
+                if (catalog.ShowDialog(this) == DialogResult.Abort) DialogResult = DialogResult.Abort;
+            };
+        }
         var pos = AddMenu("btnPOS", "🛒   Bán hàng (POS)", () => new FormPOS(), "Cashier");
         sidebar.Controls.Add(new Label
         {
@@ -72,13 +83,20 @@ internal sealed class FormMainShell : Form
             if (DialogResult != DialogResult.Abort && !CanLeave()) e.Cancel = true;
         };
 
-        Button AddMenu(string name, string text, Func<Form> create, string? extraRole = null)
+        Button SidebarButton(string name, string text)
         {
             var button = ManagementForm.CreateButton(text, name, sidebar.BackColor);
             button.Dock = DockStyle.Top;
             button.Height = 45;
             button.TextAlign = ContentAlignment.MiddleLeft;
             button.Padding = new Padding(14, 0, 0, 0);
+            sidebar.Controls.Add(button);
+            return button;
+        }
+
+        Button AddMenu(string name, string text, Func<Form> create, string? extraRole = null)
+        {
+            var button = SidebarButton(name, text);
             bool Allowed() => SessionManager.CurrentRole == "Admin" ||
                 (extraRole != null && SessionManager.CurrentRole == extraRole);
             button.Visible = Allowed();
@@ -92,7 +110,6 @@ internal sealed class FormMainShell : Form
                 }
                 if (button != activeButton && CanLeave()) OpenChildForm(create(), button);
             };
-            sidebar.Controls.Add(button);
             return button;
         }
         ResumeLayout(false);

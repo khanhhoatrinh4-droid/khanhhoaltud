@@ -4,7 +4,7 @@ namespace Gourmet.WinForms;
 
 internal abstract class WorkspaceForm : Form
 {
-    protected bool Busy { get; private set; }
+    internal bool Busy { get; private set; }
 
     protected WorkspaceForm()
     {
@@ -25,7 +25,9 @@ internal abstract class WorkspaceForm : Form
         }
         catch (ApiException ex) when (ex.StatusCode == HttpStatusCode.Unauthorized)
         {
-            if (TopLevelControl is FormMainShell shell) shell.DialogResult = DialogResult.Abort;
+            if (IsDisposed) return;
+            if (Modal) DialogResult = DialogResult.Abort;
+            else if (TopLevelControl is FormMainShell shell) shell.DialogResult = DialogResult.Abort;
         }
         catch (Exception ex) when (ex is ApiException or HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
         {
