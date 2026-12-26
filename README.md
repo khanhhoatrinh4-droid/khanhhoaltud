@@ -33,7 +33,7 @@ Kết nối đến `(localdb)\MSSQLLocalDB` bằng Windows Authentication. Mở 
 
 ## Thử bán hàng Gourmet
 
-Có 10 nhóm với 20 sản phẩm ghi xuất xứ và quy cách, 15 khách hàng, 15 tài khoản, 15 hóa đơn và 23 dòng hàng. Giá, mã vạch và địa chỉ đều là dữ liệu mô phỏng. Tên phường dùng theo [danh sách TP.HCM từ 01/07/2025](https://tphcm.chinhphu.vn/dia-chi-tru-so-168-phuong-xa-moi-o-tphcm-tu-ngay-1-7-101250626094828113.htm). Địa chỉ mẫu ghi phường và thành phố vì quận cũ không đủ để xác định số nhà thuộc phường mới nào.
+Có 10 nhóm với 20 sản phẩm ghi xuất xứ và quy cách, 15 khách hàng, 15 tài khoản, 15 hóa đơn và 23 dòng hàng. Giá, mã vạch và địa chỉ đều là dữ liệu mô phỏng. Tên phường dùng theo [danh sách TP.HCM từ 01/07/2025](https://tphcm.chinhphu.vn/dia-chi-tru-so-168-phuong-xa-moi-o-tphcm-tu-ngay-1-7-101250626094828113.htm). Địa chỉ mẫu có số nhà, tên đường, phường và thành phố. Số nhà được đặt để minh họa, không phải địa chỉ thật của khách hàng.
 
 Đăng nhập **cashier01**, quét `893456789001` hai lần (mì ramen Nhật Bản), nhập điện thoại `0901122334`, nhập tiền khách đưa `100000` rồi bấm F9. Tổng 70.000 đồng, trả 30.000 đồng và cộng 7 điểm. Ghi lại ID trên thông báo để thử hủy đơn bằng tài khoản Admin.
 
